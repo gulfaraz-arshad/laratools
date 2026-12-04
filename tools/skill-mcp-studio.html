@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Free browser-based SKILL.md Generator, Linter & MCP Server Config (mcp.json) Builder for Claude Code, Cursor, Codex CLI, and Gemini CLI.">
+    <meta property="og:title" content="SKILL.md & MCP Config Studio | Gulfaraz Tools">
+    <meta property="og:description" content="Generate, lint, and token-check Agent Skills (SKILL.md) and MCP server JSON configurations locally in your browser.">
+    <title>SKILL.md &amp; MCP Config Studio | tools.gulfaraz.me</title>
+    <link rel="canonical" href="https://tools.gulfaraz.me/skill-mcp-studio.html">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9972929677112087"
+            crossorigin="anonymous"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #09090b; }
+        h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+        code, pre, textarea.mono, input.mono { font-family: 'JetBrains Mono', monospace; }
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-grid {
+            background-color: #09090b;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .panel {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            backdrop-filter: blur(12px);
+        }
+        .input-field {
+            background: #09090b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-grid text-slate-200 antialiased min-h-screen">
+
+<div class="max-w-6xl mx-auto px-5 py-8">
+    <!-- Top Bar -->
+    <nav class="flex flex-wrap justify-between items-center gap-4 pb-8 border-b border-slate-800/80">
+        <div class="flex items-center gap-3">
+            <a href="https://tools.gulfaraz.me" class="brand text-lg font-bold text-white tracking-tight">tools.gulfaraz.me</a>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">Agent Skills Spec</span>
+        </div>
+        <div class="flex items-center gap-5 text-xs text-slate-400">
+            <a href="https://gulfaraz.me" class="hover:text-white transition-colors">Portfolio</a>
+            <a href="https://gulfaraz.me/blog/" class="hover:text-white transition-colors">Blog</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-white transition-colors">GitHub</a>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="py-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight mb-3">
+            <span class="gradient-text">SKILL.md</span> &amp; MCP Config Studio
+        </h1>
+        <p class="text-slate-400 text-sm md:text-base max-w-3xl">
+            Generate, lint, and token-budget reusable <code class="text-blue-300">SKILL.md</code> playbooks and <code class="text-cyan-300">mcp.json</code> server configs for Claude Code, Cursor, Codex CLI, and Gemini CLI — 100% client-side.
+        </p>
+
+        <!-- Mode Switcher -->
+        <div class="flex flex-wrap items-center gap-3 mt-6">
+            <button id="tabSkill" onclick="switchMode('skill')"
+                    class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-lg shadow-blue-600/20 transition-all">
+                1. SKILL.md Generator &amp; Linter
+            </button>
+            <button id="tabMcp" onclick="switchMode('mcp')"
+                    class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all">
+                2. mcp.json Server Builder
+            </button>
+        </div>
+    </header>
+
+    <!-- MODE 1: SKILL.MD STUDIO -->
+    <section id="skillWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Form -->
+        <div class="lg:col-span-6 panel rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Skill Definition</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="loadPreset('laravel')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-300">Laravel PR</button>
+                    <button onclick="loadPreset('mysql')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300">MySQL DDL</button>
+                    <button onclick="loadPreset('webhook')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300">Webhook Debug</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Skill Name (kebab-case) *</label>
+                    <input id="skillName" type="text" value="laravel-pr-review" oninput="renderSkill()"
+                           class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Target Agent Directory</label>
+                    <select id="skillTarget" onchange="renderSkill()" class="input-field w-full rounded-lg px-3 py-2 text-xs">
+                        <option value=".claude/skills/">Claude Code (.claude/skills/)</option>
+                        <option value=".cursor/skills/">Cursor (.cursor/skills/)</option>
+                        <option value=".agents/skills/">Cross-Agent (.agents/skills/)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                    <span>Trigger Description (What it does + When to use) *</span>
+                    <span id="descCount" class="mono text-[11px]">0 / 1024</span>
+                </div>
+                <textarea id="skillDesc" rows="3" oninput="renderSkill()"
+                          class="input-field w-full rounded-lg px-3 py-2 text-xs leading-relaxed">Reviews Laravel pull requests for N+1 queries, missing authorization policies, mass-assignment vulnerabilities, and queue job idempotency. Use when reviewing PHP/Laravel diffs, PRs, or controller/service refactors.</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Version</label>
+                    <input id="skillVersion" type="text" value="1.0.0" oninput="renderSkill()"
+                           class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">License (Optional)</label>
+                    <input id="skillLicense" type="text" value="MIT" oninput="renderSkill()"
+                           class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Allowed Tools (Optional)</label>
+                    <input id="skillTools" type="text" placeholder="Bash(git:*) Read Grep" oninput="renderSkill()"
+                           class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Compatibility / Environment Note (Optional)</label>
+                <input id="skillCompat" type="text" value="Designed for Laravel 11/12 & PHP 8.2+ repositories with git access." oninput="renderSkill()"
+                       class="input-field w-full rounded-lg px-3 py-2 text-xs">
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Step-by-Step Instructions (Numbered Checklists Work Best)</label>
+                <textarea id="skillSteps" rows="5" oninput="renderSkill()"
+                          class="mono input-field w-full rounded-lg px-3 py-2 text-xs leading-relaxed">1. Inspect changed files via `git diff` and identify touched controllers, FormRequests, jobs, and migrations.
+2. Flag any Eloquent loop missing eager loading (`with()`) or unbounded `whereIn` arrays on large tables.
+3. Verify FormRequest validation rules, Gate/Policy authorization checks, and `$fillable` guards.
+4. Check queued jobs for `$tries`, `$backoff`, and idempotency safeguards before approving.</textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Failure Modes / Guardrails</label>
+                <textarea id="skillGuardrails" rows="2" oninput="renderSkill()"
+                          class="mono input-field w-full rounded-lg px-3 py-2 text-xs leading-relaxed">- Do not rewrite unrelated formatting or rename public service methods unless fixing a bug.
+- If no feature/unit tests exist for modified business logic, flag the missing test file explicitly.</textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-4 pt-1 text-xs text-slate-300">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="incScripts" type="checkbox" onchange="renderSkill()" class="accent-blue-500">
+                    Include <code>scripts/</code> folder
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="incRefs" type="checkbox" checked onchange="renderSkill()" class="accent-blue-500">
+                    Include <code>references/</code> folder
+                </label>
+            </div>
+        </div>
+
+        <!-- Right Output + Linter -->
+        <div class="lg:col-span-6 space-y-4">
+            <!-- Linter & Token Meter -->
+            <div class="panel rounded-xl p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Spec Linter &amp; Context Budget</span>
+                    <div class="flex items-center gap-3 text-[11px] mono">
+                        <span id="metaTokens" class="px-2 py-0.5 rounded bg-slate-800 text-blue-300">Startup: ~0 tok</span>
+                        <span id="bodyTokens" class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">Body: ~0 tok</span>
+                    </div>
+                </div>
+                <ul id="lintList" class="space-y-1.5 text-xs"></ul>
+            </div>
+
+            <!-- Directory Tree -->
+            <div class="panel rounded-xl p-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Folder Layout</span>
+                    <button onclick="copyText('treeOutput', this)" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">Copy Path</button>
+                </div>
+                <pre id="treeOutput" class="text-xs text-emerald-300 bg-zinc-950 p-3 rounded-lg border border-slate-800 overflow-x-auto"></pre>
+            </div>
+
+            <!-- Generated SKILL.md -->
+            <div class="panel rounded-xl p-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Generated SKILL.md</span>
+                    <div class="flex gap-2">
+                        <button onclick="downloadSkill()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium">Download SKILL.md</button>
+                        <button onclick="copyText('skillOutput', this)" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium">Copy Markdown</button>
+                    </div>
+                </div>
+                <pre id="skillOutput" class="text-xs text-slate-200 bg-zinc-950 p-4 rounded-lg border border-slate-800 overflow-x-auto max-h-[430px] leading-relaxed"></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODE 2: MCP.JSON BUILDER -->
+    <section id="mcpWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 panel rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">MCP Server Configuration</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="loadMcpPreset('github')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-300">GitHub</button>
+                    <button onclick="loadMcpPreset('postgres')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300">PostgreSQL</button>
+                    <button onclick="loadMcpPreset('filesystem')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300">Filesystem</button>
+                    <button onclick="loadMcpPreset('remote')" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300">Remote HTTP</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Server Key Name</label>
+                    <input id="mcpName" type="text" value="github" oninput="renderMcp()"
+                           class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Transport Type</label>
+                    <select id="mcpTransport" onchange="renderMcp()" class="input-field w-full rounded-lg px-3 py-2 text-xs">
+                        <option value="stdio">Local Process (stdio)</option>
+                        <option value="http">Remote Streamable HTTP / SSE</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="stdioFields" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Command</label>
+                        <input id="mcpCmd" type="text" value="npx" oninput="renderMcp()"
+                               class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs text-slate-400 mb-1">Arguments (space-separated)</label>
+                        <input id="mcpArgs" type="text" value="-y @modelcontextprotocol/server-github" oninput="renderMcp()"
+                               class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+                    </div>
+                </div>
+            </div>
+
+            <div id="httpFields" class="hidden">
+                <label class="block text-xs text-slate-400 mb-1">Remote MCP Endpoint URL</label>
+                <input id="mcpUrl" type="text" value="https://api.example.com/mcp" oninput="renderMcp()"
+                       class="mono input-field w-full rounded-lg px-3 py-2 text-xs">
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Environment Variables / Headers (<code>KEY=VALUE</code> per line)</label>
+                <textarea id="mcpEnv" rows="4" oninput="renderMcp()"
+                          class="mono input-field w-full rounded-lg px-3 py-2 text-xs leading-relaxed">GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_TOKEN}</textarea>
+            </div>
+
+            <div class="p-3 rounded-lg bg-zinc-950 border border-slate-800 text-xs text-slate-400 space-y-1">
+                <p class="text-slate-200 font-medium">Where to save this JSON:</p>
+                <p>• <strong class="text-blue-300">Cursor:</strong> <code>.cursor/mcp.json</code> (project) or <code>~/.cursor/mcp.json</code> (global)</p>
+                <p>• <strong class="text-cyan-300">Claude Code:</strong> <code>.mcp.json</code> in your repository root</p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-6 panel rounded-xl p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Generated mcp.json</span>
+                    <button onclick="copyText('mcpOutput', this)" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium">Copy JSON</button>
+                </div>
+                <pre id="mcpOutput" class="text-xs text-cyan-200 bg-zinc-950 p-4 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed"></pre>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-4">
+                Security tip: Keep raw secrets out of committed <code>mcp.json</code> files by referencing environment variables like <code>${API_KEY}</code>.
+            </p>
+        </div>
+    </section>
+
+    <footer class="mt-12 pt-6 border-t border-slate-800/80 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-500">
+        <span>Built by <a href="https://gulfaraz.me" class="text-slate-300 hover:underline">Gulfaraz Arshad</a> &mdash; Runs 100% locally in your browser.</span>
+        <a href="https://gulfaraz.me/privacy-policy.html" class="hover:text-slate-300">Privacy Policy</a>
+    </footer>
+</div>
+
+<script>
+const PRESETS = {
+    laravel: {
+        name: 'laravel-pr-review',
+        desc: 'Reviews Laravel pull requests for N+1 queries, missing authorization policies, mass-assignment vulnerabilities, and queue job idempotency. Use when reviewing PHP/Laravel diffs, PRs, or controller/service refactors.',
+        version: '1.0.0',
+        license: 'MIT',
+        tools: 'Bash(git:*) Read Grep',
+        compat: 'Designed for Laravel 11/12 & PHP 8.2+ repositories with git access.',
+        steps: `1. Inspect changed files via \`git diff\` and identify touched controllers, FormRequests, jobs, and migrations.\n2. Flag any Eloquent loop missing eager loading (\`with()\`) or unbounded \`whereIn\` arrays on large tables.\n3. Verify FormRequest validation rules, Gate/Policy authorization checks, and \`$fillable\` guards.\n4. Check queued jobs for \`$tries\`, \`$backoff\`, and idempotency safeguards before approving.`,
+        guardrails: `- Do not rewrite unrelated formatting or rename public service methods unless fixing a bug.\n- If no feature/unit tests exist for modified business logic, flag the missing test file explicitly.`
+    },
+    mysql: {
+        name: 'mysql-instant-migration',
+        desc: 'Audits MySQL 8.4 DDL migrations for ALGORITHM=INSTANT compatibility, table-copy locks, and composite index selectivity before production deployment. Use when writing or reviewing ALTER TABLE SQL or Laravel migrations.',
+        version: '1.0.0',
+        license: 'MIT',
+        tools: 'Read Grep',
+        compat: 'Requires MySQL 8.0.29+ / 8.4 LTS.',
+        steps: `1. Parse every \`ALTER TABLE\` statement in the migration and classify each operation (ADD COLUMN, DROP COLUMN, MODIFY COLUMN, ADD INDEX).\n2. Verify whether MySQL 8.4 executes the operation with \`ALGORITHM=INSTANT, LOCK=NONE\` or triggers a table rebuild.\n3. Append explicit \`ALGORITHM=INSTANT, LOCK=NONE\` clauses where supported so MySQL fails fast instead of locking high-traffic tables.\n4. Check new composite indexes for leftmost-prefix column ordering.`,
+        guardrails: `- Never recommend running full table-rebuild DDL directly on tables over 10M rows without pt-online-schema-change or gh-ost.\n- Flag GENERATED STORED columns or FULLTEXT index additions as non-INSTANT.`
+    },
+    webhook: {
+        name: 'webhook-idempotency-audit',
+        desc: 'Audits inbound webhook handlers for HMAC signature verification, replay protection, fast 2xx acknowledgment, and duplicate event idempotency. Use when building or debugging Stripe, Twilio, or third-party webhook endpoints.',
+        version: '1.0.0',
+        license: 'MIT',
+        tools: 'Read Grep',
+        compat: 'Framework-agnostic backend HTTP handlers.',
+        steps: `1. Check that raw request payloads are verified using constant-time HMAC signature comparison before parsing JSON.\n2. Confirm the endpoint dispatches heavy downstream API/database work to an async queue and returns HTTP 200/202 immediately.\n3. Verify that an atomic unique constraint or cache lock deduplicates repeated provider \`event_id\` retries.\n4. Ensure timestamp tolerance checks reject stale replayed webhook requests.`,
+        guardrails: `- Never log raw Authorization headers, signing secrets, or unmasked PII from webhook payloads.\n- Flag synchronous third-party HTTP calls inside the webhook controller.`
+    }
+};
+
+const MCP_PRESETS = {
+    github: { name: 'github', transport: 'stdio', cmd: 'npx', args: '-y @modelcontextprotocol/server-github', url: '', env: 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_TOKEN}' },
+    postgres: { name: 'postgres', transport: 'stdio', cmd: 'npx', args: '-y @modelcontextprotocol/server-postgres postgresql://user:pass@localhost:5432/app_db', url: '', env: '' },
+    filesystem: { name: 'filesystem', transport: 'stdio', cmd: 'npx', args: '-y @modelcontextprotocol/server-filesystem ./src ./docs', url: '', env: '' },
+    remote: { name: 'custom-remote-mcp', transport: 'http', cmd: '', args: '', url: 'https://api.example.com/mcp', env: 'AUTHORIZATION=Bearer ${MCP_API_KEY}' }
+};
+
+function switchMode(mode) {
+    const isSkill = mode === 'skill';
+    document.getElementById('skillWorkspace').classList.toggle('hidden', !isSkill);
+    document.getElementById('mcpWorkspace').classList.toggle('hidden', isSkill);
+    document.getElementById('tabSkill').className = isSkill
+        ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-lg shadow-blue-600/20 transition-all'
+        : 'px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all';
+    document.getElementById('tabMcp').className = !isSkill
+        ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-lg shadow-blue-600/20 transition-all'
+        : 'px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all';
+}
+
+function loadPreset(key) {
+    const p = PRESETS[key];
+    document.getElementById('skillName').value = p.name;
+    document.getElementById('skillDesc').value = p.desc;
+    document.getElementById('skillVersion').value = p.version;
+    document.getElementById('skillLicense').value = p.license;
+    document.getElementById('skillTools').value = p.tools;
+    document.getElementById('skillCompat').value = p.compat;
+    document.getElementById('skillSteps').value = p.steps;
+    document.getElementById('skillGuardrails').value = p.guardrails;
+    renderSkill();
+}
+
+function loadMcpPreset(key) {
+    const p = MCP_PRESETS[key];
+    document.getElementById('mcpName').value = p.name;
+    document.getElementById('mcpTransport').value = p.transport;
+    document.getElementById('mcpCmd').value = p.cmd;
+    document.getElementById('mcpArgs').value = p.args;
+    document.getElementById('mcpUrl').value = p.url;
+    document.getElementById('mcpEnv').value = p.env;
+    renderMcp();
+}
+
+function estimateTokens(str) {
+    return Math.max(1, Math.ceil((str || '').trim().length / 4));
+}
+
+function renderSkill() {
+    const rawName = document.getElementById('skillName').value.trim();
+    const target = document.getElementById('skillTarget').value;
+    const desc = document.getElementById('skillDesc').value.trim();
+    const version = document.getElementById('skillVersion').value.trim();
+    const license = document.getElementById('skillLicense').value.trim();
+    const tools = document.getElementById('skillTools').value.trim();
+    const compat = document.getElementById('skillCompat').value.trim();
+    const steps = document.getElementById('skillSteps').value.trim();
+    const guardrails = document.getElementById('skillGuardrails').value.trim();
+    const incScripts = document.getElementById('incScripts').checked;
+    const incRefs = document.getElementById('incRefs').checked;
+
+    document.getElementById('descCount').textContent = `${desc.length} / 1024`;
+
+    // Build YAML frontmatter
+    let fm = ['---', `name: ${rawName || 'my-skill'}`, `description: ${desc.replace(/\n+/g, ' ')}`];
+    if (license) fm.push(`license: ${license}`);
+    if (compat) fm.push(`compatibility: ${compat}`);
+    if (tools) fm.push(`allowed-tools: ${tools}`);
+    if (version) {
+        fm.push('metadata:');
+        fm.push(`  version: "${version}"`);
+    }
+    fm.push('---');
+
+    const title = (rawName || 'my-skill').split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
+    let body = [`# ${title}`, '', '## When to Use', desc || 'Describe trigger scenarios here.', '', '## Step-by-Step Instructions', steps || '1. Define ordered execution steps.'];
+    if (guardrails) {
+        body.push('', '## Guardrails & Failure Modes', guardrails);
+    }
+    if (incRefs) {
+        body.push('', '## References', '- See [REFERENCE.md](references/REFERENCE.md) for extended schemas and edge-case rules.');
+    }
+
+    const fullMd = `${fm.join('\n')}\n\n${body.join('\n')}\n`;
+    document.getElementById('skillOutput').textContent = fullMd;
+
+    // Folder tree
+    const folder = rawName || 'my-skill';
+    let tree = [`${target}${folder}/`, `├── SKILL.md`];
+    if (incScripts) tree.push(`├── scripts/`, `│   └── validate.sh`);
+    if (incRefs) tree.push(`└── references/`, `    └── REFERENCE.md`);
+    if (!incScripts && !incRefs) tree[1] = `└── SKILL.md`;
+    document.getElementById('treeOutput').textContent = tree.join('\n');
+
+    // Token estimates
+    const startupTok = estimateTokens(`${rawName} ${desc}`);
+    const bodyTok = estimateTokens(fullMd);
+    document.getElementById('metaTokens').textContent = `Startup: ~${startupTok} tok`;
+    document.getElementById('bodyTokens').textContent = `Body: ~${bodyTok} tok`;
+
+    // Spec linter checks
+    const checks = [];
+    const validName = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(rawName) && rawName.length >= 1 && rawName.length <= 64;
+    checks.push({
+        ok: validName,
+        msg: validName ? `Valid kebab-case identifier (${rawName.length}/64 chars).` : 'Name must be 1–64 chars, lowercase a–z, 0–9, and single hyphens only.'
+    });
+    const validDesc = desc.length >= 20 && desc.length <= 1024;
+    checks.push({
+        ok: validDesc,
+        msg: validDesc ? 'Description length within spec (20–1024 chars).' : 'Description must be between 20 and 1024 characters.'
+    });
+    const hasTrigger = /\b(use when|when the user|when reviewing|when working|when building)\b/i.test(desc);
+    checks.push({
+        ok: hasTrigger,
+        msg: hasTrigger ? 'Trigger phrasing ("Use when...") detected for reliable auto-activation.' : 'Tip: Add "Use when..." trigger phrasing to description so agents know when to load the skill.'
+    });
+    checks.push({
+        ok: bodyTok < 5000,
+        msg: bodyTok < 5000 ? `Context-efficient body (~${bodyTok} tokens; <5,000 recommended).` : 'Warning: Body exceeds 5,000 tokens; move heavy docs into references/.'
+    });
+
+    document.getElementById('lintList').innerHTML = checks.map(c =>
+        `<li class="flex items-start gap-2 ${c.ok ? 'text-emerald-400' : 'text-amber-400'}">
+            <span>${c.ok ? '✓' : '⚠'}</span>
+            <span>${c.msg}</span>
+        </li>`
+    ).join('');
+}
+
+function renderMcp() {
+    const name = document.getElementById('mcpName').value.trim() || 'my-mcp-server';
+    const transport = document.getElementById('mcpTransport').value;
+    document.getElementById('stdioFields').classList.toggle('hidden', transport !== 'stdio');
+    document.getElementById('httpFields').classList.toggle('hidden', transport === 'stdio');
+
+    const envLines = document.getElementById('mcpEnv').value.split('\n').map(l => l.trim()).filter(Boolean);
+    const envObj = {};
+    envLines.forEach(line => {
+        const idx = line.indexOf('=');
+        if (idx > 0) envObj[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+    });
+
+    const serverCfg = {};
+    if (transport === 'stdio') {
+        serverCfg.command = document.getElementById('mcpCmd').value.trim() || 'npx';
+        const args = document.getElementById('mcpArgs').value.trim();
+        serverCfg.args = args ? args.split(/\s+/) : [];
+        if (Object.keys(envObj).length) serverCfg.env = envObj;
+    } else {
+        serverCfg.url = document.getElementById('mcpUrl').value.trim() || 'https://api.example.com/mcp';
+        if (Object.keys(envObj).length) serverCfg.headers = envObj;
+    }
+
+    const payload = { mcpServers: { [name]: serverCfg } };
+    document.getElementById('mcpOutput').textContent = JSON.stringify(payload, null, 2);
+}
+
+function copyText(elId, btn) {
+    const text = document.getElementById(elId).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 1500);
+    });
+}
+
+function downloadSkill() {
+    const content = document.getElementById('skillOutput').textContent;
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'SKILL.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+renderSkill();
+renderMcp();
+</script>
+</body>
+</html>
