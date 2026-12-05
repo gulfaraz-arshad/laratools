@@ -1,0 +1,12 @@
+# tools.gulfaraz.me (LaraTools)
+
+> Free, 100% client-side browser utilities for Laravel, MySQL 8.4 performance tuning, API webhook debugging, and AI agent configuration. Zero server logging; all processing runs locally in JavaScript.
+
+## Developer Tools
+
+- [SKILL.md & MCP Config Studio](https://tools.gulfaraz.me/tools/skill-mcp-studio.html): Browser-based generator, spec linter, and context token budget calculator for Agent Skills (`SKILL.md`) and `mcp.json` server configurations (Claude Code, Cursor, Codex CLI, Gemini CLI), with built-in Laravel PR, MySQL DDL, and Webhook presets.
+- [MySQL 8.4 ALGORITHM=INSTANT Migration Checker](https://tools.gulfaraz.me/tools/mysql-instant-checker.html): Validates `ALTER TABLE` SQL statements for MySQL 8.4 `ALGORITHM=INSTANT` compatibility, detects table-copy locks and row-version limits, and generates safe Laravel `DB::statement()` wrappers.
+- [Composite Index & Migration Builder](https://tools.gulfaraz.me/tools/composite-index-builder.html): Computes optimal B-Tree column ordering (Equality -> Sort -> Range) from `WHERE` and `ORDER BY` clauses and outputs Laravel Schema migration code.
+- [Webhook HMAC Signature Debugger](https://tools.gulfaraz.me/tools/webhook-hmac-tester.html): Computes and verifies `HMAC-SHA256` and `HMAC-SHA1` signatures in Hex or Base64 using the native browser Web Crypto API for Stripe, Twilio, and SignalWire webhooks.
+- [JSON to PHP 8.2+ Readonly DTO Generator](https://tools.gulfaraz.me/tools/json-to-laravel-dto.html): Converts JSON payloads into strict-typed PHP 8.2+ `final readonly class` Data Transfer Objects with `fromArray()` hydrators.
+- [Laravel Horizon & Redis Worker Calculator](https://tools.gulfaraz.me/tools/horizon-worker-calculator.html): Estimates queue drain time, jobs/minute throughput, and worst-case RAM footprint across Horizon supervisors to prevent Linux OOM crashes.
