@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Free, client-side Laravel Eloquent Query Cost Estimator. Analyze WHERE, ORDER BY, JOIN, and OFFSET pagination bottlenecks on large MySQL 8.4 tables and generate safe index migrations.">
+    <meta property="og:title" content="Laravel Eloquent Query Cost Estimator | tools.gulfaraz.me">
+    <meta property="og:description" content="Find out if your Eloquent query will trigger a full table scan, filesort, or OFFSET bottleneck before deploying to production.">
+    <title>Laravel Eloquent Query Cost Estimator | tools.gulfaraz.me</title>
+    <link rel="canonical" href="https://tools.gulfaraz.me/tools/eloquent-query-estimator.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='30' fill='%23ffffff'%3ELT%3C/text%3E%3C/svg%3E">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["WebApplication", "SoftwareApplication"],
+      "name": "Laravel Eloquent Query Cost Estimator",
+      "url": "https://tools.gulfaraz.me/tools/eloquent-query-estimator.html",
+      "description": "Free browser-based Eloquent and MySQL 8.4 query cost estimator. Detects full table scans, filesorts, OFFSET pagination bottlenecks, and generates optimal composite index migrations.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (Web Browser)",
+      "browserRequirements": "Requires JavaScript. Runs 100% client-side with zero server logging.",
+      "featureList": [
+        "Estimate query scan risk across table sizes from 50K to 50M+ rows",
+        "Auto-parse Eloquent or raw SQL snippets into WHERE, ORDER BY, JOIN, and pagination rules",
+        "Compute optimal Equality -> Sort -> Range composite B-Tree index order",
+        "Flag OFFSET pagination bottlenecks and generate cursorPaginate() or lazyById() rewrites",
+        "Generate copy-paste Laravel Schema index migrations"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Gulfaraz Arshad",
+        "url": "https://gulfaraz.me"
+      }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9972929677112087"
+            crossorigin="anonymous"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-grid {
+            background-color: #09090b;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+    </style>
+</head>
+<body class="bg-grid text-slate-200 antialiased selection:bg-blue-500/30 min-h-screen flex flex-col">
+
+<div class="max-w-5xl mx-auto px-6 w-full flex-1">
+
+    <!-- Navbar -->
+    <nav class="flex justify-between items-center py-8 border-b border-slate-800/80">
+        <a href="/" class="brand text-xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-lg bg-blue-600 text-xs font-mono text-white">LT</span>
+            <span>tools.gulfaraz<span class="text-blue-400">.me</span></span>
+        </a>
+        <div class="flex items-center gap-6 text-xs font-medium text-slate-400">
+            <a href="/" class="hover:text-white transition-colors">&larr; All Tools</a>
+            <a href="/tools/composite-index-builder.html" class="hover:text-white transition-colors hidden sm:inline">Index Builder</a>
+            <a href="/tools/mysql-instant-checker.html" class="hover:text-white transition-colors hidden sm:inline">INSTANT Checker</a>
+            <a href="https://gulfaraz.me/blog/" target="_blank" rel="noopener" class="hover:text-white transition-colors">Blog &nearr;</a>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="py-10 space-y-4">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold text-blue-400 uppercase tracking-widest bg-blue-500/10 border border-blue-500/20 px-3.5 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
+            100% Client-Side &bull; Queries Never Leave Your Browser
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight">
+            Laravel Eloquent <span class="gradient-text">Query Cost Estimator</span>
+        </h1>
+        <p class="text-slate-400 text-sm md:text-base max-w-3xl leading-relaxed">
+            Answer <em>&ldquo;Is this query going to be slow on my table?&rdquo;</em> before deploying. Audit <code class="text-cyan-300 text-xs">WHERE</code>, <code class="text-cyan-300 text-xs">ORDER BY</code>, <code class="text-cyan-300 text-xs">JOIN</code>, and <code class="text-cyan-300 text-xs">paginate()</code> bottlenecks across million-row MySQL tables and generate optimal composite index migrations.
+        </p>
+
+        <!-- Presets -->
+        <div class="pt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-slate-500 font-medium mr-1">Load Preset:</span>
+            <button type="button" onclick="loadPreset('orders')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-slate-300 transition-colors">
+                Multi-Tenant Orders + Offset (12M rows)
+            </button>
+            <button type="button" onclick="loadPreset('logs')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-slate-300 transition-colors">
+                Webhook Logs Range + Sort (65M rows)
+            </button>
+            <button type="button" onclick="loadPreset('search')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-slate-300 transition-colors">
+                Wildcard LIKE + whereHas (2M rows)
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-16">
+
+        <!-- Left Inputs -->
+        <section class="lg:col-span-6 p-6 rounded-3xl bg-slate-900/40 border border-slate-800 space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-white uppercase tracking-wider">1. Query &amp; Table Profile</h2>
+                <button type="button" onclick="parseQuerySnippet()" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600/30 transition-colors">
+                    Auto-Fill from Snippet
+                </button>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Paste Eloquent Chain or Raw SQL (Optional)</label>
+                <textarea id="raw-query" rows="3" placeholder="Order::where('tenant_id', $id)->where('status', 'paid')->orderByDesc('created_at')->paginate(25);"
+                          class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono text-cyan-200 placeholder-slate-600 focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Table Name</label>
+                    <input type="text" id="table-name" value="orders" oninput="analyzeQuery()"
+                           class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Estimated Rows</label>
+                    <select id="row-count" onchange="analyzeQuery()"
+                            class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        <option value="small">&lt; 50K rows</option>
+                        <option value="medium">50K – 500K rows</option>
+                        <option value="large">500K – 5M rows</option>
+                        <option value="xlarge" selected>5M – 50M rows</option>
+                        <option value="massive">50M+ rows</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Database Engine</label>
+                    <select id="db-version" onchange="analyzeQuery()"
+                            class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        <option value="mysql84" selected>MySQL 8.4 LTS</option>
+                        <option value="mysql80">MySQL 8.0</option>
+                        <option value="mariadb">MariaDB 10.11+</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- WHERE Predicates -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-medium text-slate-400">WHERE Filter Columns</label>
+                    <button type="button" onclick="addWhereRow()" class="text-xs text-blue-400 hover:underline">+ Add Column</button>
+                </div>
+                <div id="where-list" class="space-y-2"></div>
+            </div>
+
+            <!-- ORDER BY & JOIN -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ORDER BY Column(s)</label>
+                    <input type="text" id="order-by" value="created_at DESC" oninput="analyzeQuery()"
+                           placeholder="e.g. created_at DESC, id DESC"
+                           class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">JOIN Foreign Key(s)</label>
+                    <input type="text" id="join-cols" value="" oninput="analyzeQuery()"
+                           placeholder="e.g. user_id, plan_id"
+                           class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <!-- Existing Indexes & Pagination -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Existing Indexes (one per line)</label>
+                    <textarea id="existing-indexes" rows="3" oninput="analyzeQuery()"
+                              placeholder="id&#10;user_id"
+                              class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-blue-500">id
+tenant_id</textarea>
+                </div>
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Pagination / Fetch Mode</label>
+                        <select id="fetch-mode" onchange="analyzeQuery()"
+                                class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                            <option value="offset" selected>paginate() / OFFSET pagination</option>
+                            <option value="cursor">cursorPaginate() / lazyById()</option>
+                            <option value="limit">first() / limit(N)</option>
+                            <option value="get">get() / all() (Unbounded)</option>
+                        </select>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer pt-1">
+                        <input type="checkbox" id="has-where-has" onchange="analyzeQuery()" class="rounded bg-slate-950 border-slate-700 text-blue-600">
+                        Uses <code class="text-cyan-300">whereHas()</code> / correlated subquery
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Diagnostics & Output -->
+        <section class="lg:col-span-6 space-y-5">
+
+            <!-- Verdict Banner -->
+            <div id="verdict-card" class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <span id="risk-badge" class="text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                        High Latency Risk
+                    </span>
+                    <span id="explain-estimate" class="text-xs font-mono text-slate-400">
+                        Est. EXPLAIN: type=ref + Using filesort
+                    </span>
+                </div>
+                <h2 id="verdict-title" class="text-xl font-bold text-white">
+                    Likely Slow on 5M–50M Rows
+                </h2>
+                <p id="verdict-summary" class="text-xs md:text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+
+            <!-- Clause-by-Clause Breakdown -->
+            <div class="p-6 rounded-3xl bg-slate-900/40 border border-slate-800 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Clause &amp; Execution Audit</h3>
+                <ul id="audit-list" class="space-y-2.5 text-xs leading-relaxed"></ul>
+            </div>
+
+            <!-- Suggested Migration & Eloquent Rewrite -->
+            <div class="p-6 rounded-3xl bg-slate-900/40 border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recommended Index &amp; Eloquent Fix</h3>
+                    <button type="button" onclick="copyMigration()" id="copy-btn"
+                            class="text-xs px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors">
+                        Copy Code
+                    </button>
+                </div>
+                <pre id="migration-output" class="bg-slate-950 border border-slate-800/90 rounded-2xl p-4 text-xs font-mono text-cyan-200 overflow-x-auto leading-relaxed"></pre>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Static GEO / Reference Section -->
+    <section class="py-12 border-t border-slate-800/80 space-y-6">
+        <div class="space-y-1">
+            <h2 class="text-xl font-bold text-white">How Laravel &amp; MySQL Query Cost Is Estimated</h2>
+            <p class="text-sm text-slate-400">All analysis executes locally in your browser—no table schemas, SQL queries, or production column names are logged.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+            <div class="p-5 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2">
+                <h3 class="font-semibold text-white">Equality &rarr; Sort &rarr; Range Rule</h3>
+                <p class="text-slate-400 leading-relaxed">
+                    MySQL B-Tree composite indexes satisfy leading equality predicates (<code class="text-cyan-300 text-xs">=</code>, <code class="text-cyan-300 text-xs">IN</code>) first, then satisfy <code class="text-cyan-300 text-xs">ORDER BY</code> without a <code class="text-cyan-300 text-xs">Using filesort</code>, and only use one trailing range column (<code class="text-cyan-300 text-xs">&gt;</code>, <code class="text-cyan-300 text-xs">BETWEEN</code>) per index scan.
+                </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2">
+                <h3 class="font-semibold text-white">Why OFFSET Breaks at Scale</h3>
+                <p class="text-slate-400 leading-relaxed">
+                    Calling <code class="text-cyan-300 text-xs">paginate(25)</code> on page 4,000 compiles to <code class="text-cyan-300 text-xs">LIMIT 25 OFFSET 100000</code>—forcing InnoDB to scan and discard 100,000 rows per request. Switching to <code class="text-cyan-300 text-xs">cursorPaginate()</code> or <code class="text-cyan-300 text-xs">lazyById()</code> jumps directly via index seek.
+                </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2">
+                <h3 class="font-semibold text-white">Non-Sargable Predicates</h3>
+                <p class="text-slate-400 leading-relaxed">
+                    Leading-wildcard searches (<code class="text-cyan-300 text-xs">LIKE '%term%'</code>) and functions wrapped around indexed columns (<code class="text-cyan-300 text-xs">whereDate('created_at', ...)</code>) prevent B-Tree index seeks and trigger full index or table scans.
+                </p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Footer -->
+<footer class="max-w-5xl mx-auto px-6 w-full py-10 border-t border-slate-800 text-xs text-slate-500 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+    <div class="space-y-1.5">
+        <p class="text-slate-400">&copy; 2026 tools.gulfaraz.me &mdash; Built by <a href="https://gulfaraz.me" class="text-blue-400 hover:underline">Gulfaraz Arshad</a></p>
+        <p class="text-[11px] text-slate-600">Not affiliated with or endorsed by Laravel Holdings Inc. Laravel is a registered trademark of Laravel Holdings Inc.</p>
+    </div>
+    <div class="flex flex-wrap gap-5">
+        <a href="/about.html" class="hover:text-slate-300 transition-colors">About</a>
+        <a href="/contact.html" class="hover:text-slate-300 transition-colors">Contact</a>
+        <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+        <a href="/terms.html" class="hover:text-slate-300 transition-colors">Terms of Use</a>
+    </div>
+</footer>
+
+<script>
+    let wherePredicates = [
+        { col: 'tenant_id', op: '=' },
+        { col: 'status', op: '=' }
+    ];
+
+    function renderWhereRows() {
+        const container = document.getElementById('where-list');
+        container.innerHTML = '';
+        wherePredicates.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+            row.innerHTML = `
+                <input type="text" value="${item.col}" placeholder="column_name"
+                       oninput="wherePredicates[${idx}].col = this.value.trim(); analyzeQuery();"
+                       class="flex-1 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-blue-500">
+                <select onchange="wherePredicates[${idx}].op = this.value; analyzeQuery();"
+                        class="bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-mono text-cyan-300 focus:outline-none focus:border-blue-500">
+                    <option value="=" ${item.op === '=' ? 'selected' : ''}>= (Equality)</option>
+                    <option value="IN" ${item.op === 'IN' ? 'selected' : ''}>IN (...)</option>
+                    <option value="RANGE" ${item.op === 'RANGE' ? 'selected' : ''}>&gt; / &lt; / BETWEEN</option>
+                    <option value="PREFIX" ${item.op === 'PREFIX' ? 'selected' : ''}>LIKE 'abc%'</option>
+                    <option value="WILDCARD" ${item.op === 'WILDCARD' ? 'selected' : ''}>LIKE '%abc%'</option>
+                    <option value="FUNC" ${item.op === 'FUNC' ? 'selected' : ''}>DATE(col) / Func</option>
+                </select>
+                <button type="button" onclick="removeWhereRow(${idx})" class="px-2.5 py-2 text-xs text-slate-500 hover:text-rose-400">&times;</button>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function addWhereRow() {
+        wherePredicates.push({ col: '', op: '=' });
+        renderWhereRows();
+        analyzeQuery();
+    }
+
+    function removeWhereRow(idx) {
+        wherePredicates.splice(idx, 1);
+        renderWhereRows();
+        analyzeQuery();
+    }
+
+    function parseQuerySnippet() {
+        const raw = document.getElementById('raw-query').value;
+        if (!raw.trim()) return;
+
+        const detected = [];
+        // Match Eloquent ->where('col', ...) or ->where('col', '>', ...)
+        const eqRegex = /->where\(\s*['"`]([a-zA-Z0-9_]+)['"`]\s*,\s*(?:['"`](=|<|>|>=|<=|!=|like)['"`]\s*,\s*)?([^)]+)\)/gi;
+        let m;
+        while ((m = eqRegex.exec(raw)) !== null) {
+            const col = m[1];
+            const opRaw = (m[2] || '=').toUpperCase();
+            const val = m[3] || '';
+            if (opRaw === 'LIKE') {
+                detected.push({ col, op: /['"`]%/.test(val) ? 'WILDCARD' : 'PREFIX' });
+            } else if (['>', '<', '>=', '<='].includes(opRaw)) {
+                detected.push({ col, op: 'RANGE' });
+            } else {
+                detected.push({ col, op: '=' });
+            }
+        }
+
+        // Match ->whereIn('col', ...)
+        const inRegex = /->whereIn\(\s*['"`]([a-zA-Z0-9_]+)['"`]/gi;
+        while ((m = inRegex.exec(raw)) !== null) {
+            detected.push({ col: m[1], op: 'IN' });
+        }
+
+        // Match ->whereBetween('col', ...)
+        const btwRegex = /->whereBetween\(\s*['"`]([a-zA-Z0-9_]+)['"`]/gi;
+        while ((m = btwRegex.exec(raw)) !== null) {
+            detected.push({ col: m[1], op: 'RANGE' });
+        }
+
+        // Match ->whereDate('col', ...)
+        const dateRegex = /->where(?:Date|Month|Year)\(\s*['"`]([a-zA-Z0-9_]+)['"`]/gi;
+        while ((m = dateRegex.exec(raw)) !== null) {
+            detected.push({ col: m[1], op: 'FUNC' });
+        }
+
+        if (detected.length > 0) {
+            wherePredicates = detected;
+            renderWhereRows();
+        }
+
+        // OrderBy
+        const orderDesc = /->orderByDesc\(\s*['"`]([a-zA-Z0-9_]+)['"`]\s*\)/i.exec(raw);
+        const orderAsc = /->orderBy\(\s*['"`]([a-zA-Z0-9_]+)['"`](?:\s*,\s*['"`](asc|desc)['"`])?\s*\)/i.exec(raw);
+        if (orderDesc) {
+            document.getElementById('order-by').value = `${orderDesc[1]} DESC`;
+        } else if (orderAsc) {
+            document.getElementById('order-by').value = `${orderAsc[1]} ${(orderAsc[2] || 'ASC').toUpperCase()}`;
+        }
+
+        // Pagination mode
+        if (/->cursorPaginate\(|->lazyById\(|->chunkById\(/i.test(raw)) {
+            document.getElementById('fetch-mode').value = 'cursor';
+        } else if (/->paginate\(|OFFSET\s+\d+/i.test(raw)) {
+            document.getElementById('fetch-mode').value = 'offset';
+        } else if (/->first\(|->limit\(|LIMIT\s+\d+/i.test(raw)) {
+            document.getElementById('fetch-mode').value = 'limit';
+        } else if (/->get\(|->all\(/i.test(raw)) {
+            document.getElementById('fetch-mode').value = 'get';
+        }
+
+        document.getElementById('has-where-has').checked = /->whereHas\(/i.test(raw);
+        analyzeQuery();
+    }
+
+    function loadPreset(type) {
+        if (type === 'orders') {
+            document.getElementById('table-name').value = 'orders';
+            document.getElementById('row-count').value = 'xlarge';
+            document.getElementById('raw-query').value = "Order::where('tenant_id', $tenantId)->where('status', 'paid')->orderByDesc('created_at')->paginate(25);";
+            wherePredicates = [{ col: 'tenant_id', op: '=' }, { col: 'status', op: '=' }];
+            document.getElementById('order-by').value = 'created_at DESC';
+            document.getElementById('join-cols').value = '';
+            document.getElementById('existing-indexes').value = 'id\ntenant_id';
+            document.getElementById('fetch-mode').value = 'offset';
+            document.getElementById('has-where-has').checked = false;
+        } else if (type === 'logs') {
+            document.getElementById('table-name').value = 'webhook_logs';
+            document.getElementById('row-count').value = 'massive';
+            document.getElementById('raw-query').value = "WebhookLog::where('account_id', $id)->where('created_at', '>=', now()->subDay())->orderByDesc('id')->cursorPaginate(100);";
+            wherePredicates = [{ col: 'account_id', op: '=' }, { col: 'created_at', op: 'RANGE' }];
+            document.getElementById('order-by').value = 'id DESC';
+            document.getElementById('join-cols').value = '';
+            document.getElementById('existing-indexes').value = 'id';
+            document.getElementById('fetch-mode').value = 'cursor';
+            document.getElementById('has-where-has').checked = false;
+        } else if (type === 'search') {
+            document.getElementById('table-name').value = 'customers';
+            document.getElementById('row-count').value = 'large';
+            document.getElementById('raw-query').value = "Customer::where('email', 'like', '%@gmail.com')->whereHas('orders')->get();";
+            wherePredicates = [{ col: 'email', op: 'WILDCARD' }];
+            document.getElementById('order-by').value = '';
+            document.getElementById('join-cols').value = '';
+            document.getElementById('existing-indexes').value = 'id\nemail';
+            document.getElementById('fetch-mode').value = 'get';
+            document.getElementById('has-where-has').checked = true;
+        }
+        renderWhereRows();
+        analyzeQuery();
+    }
+
+    function analyzeQuery() {
+        const table = document.getElementById('table-name').value.trim() || 'records';
+        const size = document.getElementById('row-count').value;
+        const db = document.getElementById('db-version').value;
+        const fetchMode = document.getElementById('fetch-mode').value;
+        const hasWhereHas = document.getElementById('has-where-has').checked;
+
+        const existingList = document.getElementById('existing-indexes').value
+            .split('\n')
+            .map(line => line.split(',').map(c => c.trim().toLowerCase()).filter(Boolean))
+            .filter(arr => arr.length > 0);
+
+        const orderCols = document.getElementById('order-by').value
+            .split(',')
+            .map(s => s.trim().split(/\s+/)[0].toLowerCase())
+            .filter(Boolean);
+
+        const joinCols = document.getElementById('join-cols').value
+            .split(',')
+            .map(s => s.trim().toLowerCase())
+            .filter(Boolean);
+
+        const validWheres = wherePredicates.filter(w => w.col.trim() !== '');
+        const eqCols = validWheres.filter(w => w.op === '=' || w.op === 'IN').map(w => w.col.toLowerCase());
+        const rangeCols = validWheres.filter(w => w.op === 'RANGE' || w.op === 'PREFIX').map(w => w.col.toLowerCase());
+        const nonSargable = validWheres.filter(w => w.op === 'WILDCARD' || w.op === 'FUNC');
+
+        // Build optimal Equality -> Sort -> Range index order (deduplicated)
+        const optimalCols = [];
+        [...joinCols, ...eqCols, ...orderCols, ...rangeCols].forEach(col => {
+            if (col && !optimalCols.includes(col)) optimalCols.push(col);
+        });
+
+        // Check if existing index satisfies leftmost prefix of optimalCols
+        const isCovered = optimalCols.length === 0 || existingList.some(idx => {
+            if (idx.length < optimalCols.length) return false;
+            return optimalCols.every((col, i) => idx[i] === col);
+        });
+
+        const hasLeadingPrefixOnly = !isCovered && optimalCols.length > 0 && existingList.some(idx => idx[0] === optimalCols[0]);
+
+        let score = 0;
+        const audit = [];
+        const isBigTable = ['large', 'xlarge', 'massive'].includes(size);
+
+        // 1. Index coverage audit
+        if (nonSargable.length > 0) {
+            score += isBigTable ? 45 : 20;
+            nonSargable.forEach(ns => {
+                const reason = ns.op === 'WILDCARD'
+                    ? `LIKE '%...%' on '${ns.col}' cannot use a standard B-Tree index (forces full scan).`
+                    : `Function wrapper (e.g. whereDate) on '${ns.col}' disables index seeks—use a half-open range (>= start AND < end).`;
+                audit.push({ level: 'danger', text: reason });
+            });
+        }
+
+        if (optimalCols.length > 0) {
+            if (isCovered) {
+                audit.push({ level: 'ok', text: `Existing index covers [${optimalCols.join(', ')}] in optimal Equality → Sort → Range order.` });
+            } else if (hasLeadingPrefixOnly) {
+                score += isBigTable ? 30 : 12;
+                audit.push({ level: 'warn', text: `Partial index match on '${optimalCols[0]}' only—remaining filter/sort columns trigger extra row lookups or Using filesort.` });
+            } else {
+                score += isBigTable ? 50 : 20;
+                audit.push({ level: 'danger', text: `No composite index starts with '${optimalCols[0]}'—MySQL will likely perform a full table scan (type=ALL).` });
+            }
+        }
+
+        // 2. Join foreign keys
+        joinCols.forEach(jc => {
+            const hasFkIdx = existingList.some(idx => idx[0] === jc);
+            if (!hasFkIdx) {
+                score += isBigTable ? 25 : 10;
+                audit.push({ level: 'danger', text: `JOIN foreign key '${jc}' has no leading index—causes nested-loop table scans.` });
+            }
+        });
+
+        // 3. Pagination & fetch audit
+        if (fetchMode === 'offset' && isBigTable) {
+            score += 30;
+            audit.push({ level: 'warn', text: `OFFSET pagination (paginate()) scans and discards N skipped rows on deep pages—switch to cursorPaginate() or lazyById().` });
+        } else if (fetchMode === 'get' && isBigTable) {
+            score += 35;
+            audit.push({ level: 'danger', text: `Unbounded get() on a large table risks PHP memory exhaustion and heavy network transfer—use chunkById() or cursor().` });
+        } else if (fetchMode === 'cursor') {
+            audit.push({ level: 'ok', text: `Keyset / cursor pagination avoids OFFSET row-discard overhead at any page depth.` });
+        }
+
+        // 4. whereHas audit
+        if (hasWhereHas) {
+            score += isBigTable ? 25 : 10;
+            audit.push({ level: 'warn', text: `whereHas() generates a correlated EXISTS subquery—ensure the child foreign key is indexed or rewrite as an explicit JOIN.` });
+        }
+
+        // Render verdict
+        const badge = document.getElementById('risk-badge');
+        const title = document.getElementById('verdict-title');
+        const summary = document.getElementById('verdict-summary');
+        const explain = document.getElementById('explain-estimate');
+
+        const sizeLabels = { small: '<50K', medium: '50K–500K', large: '500K–5M', xlarge: '5M–50M', massive: '50M+' };
+
+        if (score >= 55) {
+            badge.className = 'text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30';
+            badge.textContent = 'High Latency Risk';
+            title.textContent = `Will Stall or Spike CPU on ${sizeLabels[size]} Rows`;
+            explain.textContent = 'Est. EXPLAIN: type=ALL / Using filesort';
+            summary.textContent = 'Multiple bottlenecks detected (missing composite index prefix, filesort, or deep OFFSET scan). Apply the migration below before shipping.';
+        } else if (score >= 25) {
+            badge.className = 'text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            badge.textContent = 'Moderate Risk';
+            title.textContent = `Degrades Under Load on ${sizeLabels[size]} Rows`;
+            explain.textContent = 'Est. EXPLAIN: type=ref (Partial) / filesort';
+            summary.textContent = 'MySQL can narrow rows partially, but sorting or pagination overhead will climb as table volume or page depth increases.';
+        } else {
+            badge.className = 'text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            badge.textContent = 'Index-Friendly';
+            title.textContent = `Fast Execution Profile on ${sizeLabels[size]} Rows`;
+            explain.textContent = 'Est. EXPLAIN: type=ref / range (Index Seek)';
+            summary.textContent = 'Predicates align with B-Tree index ordering and safe row-fetching boundaries.';
+        }
+
+        // Render audit bullets
+        const auditList = document.getElementById('audit-list');
+        auditList.innerHTML = audit.map(item => {
+            const dot = item.level === 'danger' ? 'bg-rose-400' : item.level === 'warn' ? 'bg-amber-400' : 'bg-emerald-400';
+            const textCol = item.level === 'danger' ? 'text-rose-200' : item.level === 'warn' ? 'text-amber-200' : 'text-slate-300';
+            return `<li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full ${dot} mt-1.5 shrink-0"></span><span class="${textCol}">${item.text}</span></li>`;
+        }).join('');
+
+        // Build Laravel migration + Eloquent snippet
+        const idxName = `idx_${table}_${optimalCols.slice(0, 3).join('_')}`.slice(0, 60);
+        const colsArray = optimalCols.map(c => `'${c}'`).join(', ');
+        const instantNote = (db === 'mysql84' || db === 'mysql80')
+            ? '// MySQL 8.0/8.4 builds secondary indexes online via ALGORITHM=INPLACE, LOCK=NONE'
+            : '// MariaDB builds secondary indexes online without blocking reads';
+
+        let code = '';
+        if (optimalCols.length > 0 && !isCovered) {
+            code += `// 1. Laravel Migration (${instantNote})\n`;
+            code += `Schema::table('${table}', function (Blueprint $table) {\n`;
+            code += `    $table->index([${colsArray}], '${idxName}');\n`;
+            code += `});\n\n`;
+        } else {
+            code += `// 1. Composite index already covers [${optimalCols.join(', ') || 'primary key'}]\n\n`;
+        }
+
+        code += `// 2. Recommended Eloquent Pattern\n`;
+        const modelName = table.replace(/s$/, '').replace(/(^\w|_\w)/g, m => m.replace('_', '').toUpperCase()) || 'Record';
+        const chain = validWheres.map(w => {
+            if (w.op === 'IN') return `->whereIn('${w.col}', $values)`;
+            if (w.op === 'RANGE') return `->where('${w.col}', '>=', $from)`;
+            if (w.op === 'PREFIX') return `->where('${w.col}', 'like', $prefix . '%')`;
+            if (w.op === 'WILDCARD') return `// Avoid LIKE '%...%' on '${w.col}' — use FULLTEXT or prefix match`;
+            if (w.op === 'FUNC') return `->whereBetween('${w.col}', [$dayStart, $dayEnd])`;
+            return `->where('${w.col}', $${w.col})`;
+        }).join('\n    ');
+
+        const paginationCall = fetchMode === 'offset'
+            ? `->orderByDesc('id')\n    ->cursorPaginate(25); // Replaces slow OFFSET paginate()`
+            : fetchMode === 'get'
+                ? `->chunkById(1000, function ($rows) {\n        // Process safely without OOM\n    });`
+                : `->limit(25)\n    ->get();`;
+
+        code += `${modelName}::query()\n    ${chain || "->where('status', 'active')"}\n    ${paginationCall}`;
+
+        document.getElementById('migration-output').textContent = code;
+    }
+
+    function copyMigration() {
+        const text = document.getElementById('migration-output').textContent;
+        navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy Code', 1800);
+    }
+
+    renderWhereRows();
+    analyzeQuery();
+</script>
+
+</body>
+</html>
