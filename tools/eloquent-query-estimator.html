@@ -345,9 +345,20 @@ tenant_id</textarea>
         const raw = document.getElementById('raw-query').value;
         if (!raw.trim()) return;
 
+        // 0. Infer table name from Eloquent Model:: (e.g. Call:: -> calls) or SQL FROM table
+        const modelMatch = /\b([A-Z][a-zA-Z0-9_]*)::/g.exec(raw);
+        const sqlFromMatch = /\bFROM\s+`?([a-zA-Z0-9_]+)`?/i.exec(raw);
+        if (modelMatch && modelMatch[1] !== 'DB') {
+            const snake = modelMatch[1].replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+            document.getElementById('table-name').value = snake.endsWith('s') ? snake : snake + 's';
+        } else if (sqlFromMatch) {
+            document.getElementById('table-name').value = sqlFromMatch[1];
+        }
+
         const detected = [];
-        // Match Eloquent ->where('col', ...) or ->where('col', '>', ...)
-        const eqRegex = /->where\(\s*['"`]([a-zA-Z0-9_]+)['"`]\s*,\s*(?:['"`](=|<|>|>=|<=|!=|like)['"`]\s*,\s*)?([^)]+)\)/gi;
+
+        // 1. Match ->where('col', ...) without crossing -> boundaries
+        const eqRegex = /->where\(\s*['"`]([a-zA-Z0-9_]+)['"`]\s*,\s*(?:['"`](=|<|>|>=|<=|!=|like)['"`]\s*,\s*)?((?:(?!->).)+?)\)/gi;
         let m;
         while ((m = eqRegex.exec(raw)) !== null) {
             const col = m[1];
@@ -362,19 +373,19 @@ tenant_id</textarea>
             }
         }
 
-        // Match ->whereIn('col', ...)
+        // 2. Match ->whereIn('col', ...)
         const inRegex = /->whereIn\(\s*['"`]([a-zA-Z0-9_]+)['"`]/gi;
         while ((m = inRegex.exec(raw)) !== null) {
             detected.push({ col: m[1], op: 'IN' });
         }
 
-        // Match ->whereBetween('col', ...)
+        // 3. Match ->whereBetween('col', ...)
         const btwRegex = /->whereBetween\(\s*['"`]([a-zA-Z0-9_]+)['"`]/gi;
         while ((m = btwRegex.exec(raw)) !== null) {
             detected.push({ col: m[1], op: 'RANGE' });
         }
 
-        // Match ->whereDate('col', ...)
+        // 4. Match ->whereDate('col', ...) / whereMonth / whereYear
         const dateRegex = /->where(?:Date|Month|Year)\(\s*['"`]([a-zA-Z0-9_]+)['"`]/gi;
         while ((m = dateRegex.exec(raw)) !== null) {
             detected.push({ col: m[1], op: 'FUNC' });
@@ -385,7 +396,18 @@ tenant_id</textarea>
             renderWhereRows();
         }
 
-        // OrderBy
+        // 5. Extract JOIN foreign keys
+        const joinKeys = [];
+        const joinRegex = /->(?:leftJoin|rightJoin|join)\(\s*['"`][a-zA-Z0-9_]+['"`]\s*,\s*['"`]([a-zA-Z0-9_.]+)['"`]\s*,\s*['"`]=['"`]\s*,\s*['"`]([a-zA-Z0-9_.]+)['"`]/gi;
+        while ((m = joinRegex.exec(raw)) !== null) {
+            const fk = m[1].endsWith('_id') ? m[1].split('.').pop() : m[2].split('.').pop();
+            if (fk && !joinKeys.includes(fk)) joinKeys.push(fk);
+        }
+        if (joinKeys.length > 0) {
+            document.getElementById('join-cols').value = joinKeys.join(', ');
+        }
+
+        // 6. OrderBy
         const orderDesc = /->orderByDesc\(\s*['"`]([a-zA-Z0-9_]+)['"`]\s*\)/i.exec(raw);
         const orderAsc = /->orderBy\(\s*['"`]([a-zA-Z0-9_]+)['"`](?:\s*,\s*['"`](asc|desc)['"`])?\s*\)/i.exec(raw);
         if (orderDesc) {
@@ -394,7 +416,7 @@ tenant_id</textarea>
             document.getElementById('order-by').value = `${orderAsc[1]} ${(orderAsc[2] || 'ASC').toUpperCase()}`;
         }
 
-        // Pagination mode
+        // 7. Pagination mode
         if (/->cursorPaginate\(|->lazyById\(|->chunkById\(/i.test(raw)) {
             document.getElementById('fetch-mode').value = 'cursor';
         } else if (/->paginate\(|OFFSET\s+\d+/i.test(raw)) {
