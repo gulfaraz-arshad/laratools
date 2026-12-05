@@ -1,7 +1,13 @@
 User-agent: *
 Allow: /
 
-User-agent: Mediapartners-Google
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 Sitemap: https://tools.gulfaraz.me/sitemap.xml
