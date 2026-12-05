@@ -9,6 +9,35 @@
     <meta property="og:description" content="Generate, lint, and token-check Agent Skills (SKILL.md) and MCP server JSON configurations locally in your browser.">
     <title>SKILL.md &amp; MCP Config Studio | tools.gulfaraz.me</title>
     <link rel="canonical" href="https://tools.gulfaraz.me/skill-mcp-studio.html">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["WebApplication", "SoftwareApplication"],
+  "name": "SKILL.md & MCP Config Studio",
+  "url": "https://tools.gulfaraz.me/tools/skill-mcp-studio.html",
+  "description": "Free browser-based SKILL.md generator, spec linter, context token budget calculator, and mcp.json server config builder for Claude Code, Cursor, Codex CLI, and Gemini CLI.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "browserRequirements": "Requires JavaScript. Runs 100% client-side with zero server logging.",
+  "featureList": [
+    "Generate valid SKILL.md files with YAML frontmatter",
+    "Lint kebab-case identifiers, description length, and auto-activation triggers",
+    "Estimate startup and body token budgets for AI agent context windows",
+    "Build mcp.json server configurations for Claude Code, Cursor, Codex CLI, and Gemini CLI",
+    "Built-in Laravel PR review, MySQL 8.4 DDL, and Webhook debugging presets"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Gulfaraz Arshad",
+    "url": "https://gulfaraz.me"
+  }
+}
+</script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='30' fill='%23ffffff'%3ELT%3C/text%3E%3C/svg%3E">
@@ -291,6 +320,35 @@
             </p>
         </div>
     </section>
+    <section class="mt-14 pt-10 border-t border-slate-800/80 space-y-6">
+    <div class="space-y-1">
+        <h2 class="text-xl font-bold text-white">About SKILL.md &amp; MCP Config Studio</h2>
+        <p class="text-sm text-slate-400">Everything runs locally in your browser—no prompts, repository paths, or MCP environment variables are ever transmitted to a server.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+        <div class="p-5 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2">
+            <h3 class="font-semibold text-white">What makes a valid SKILL.md file?</h3>
+            <p class="text-slate-400 leading-relaxed">
+                A standard <code class="text-cyan-300 text-xs">SKILL.md</code> starts with YAML frontmatter containing a lowercase <code class="text-cyan-300 text-xs">kebab-case</code> <code class="text-cyan-300 text-xs">name</code> (1–64 characters) and a specific <code class="text-cyan-300 text-xs">description</code> (20–1024 characters) explaining both what the skill does and when the agent should auto-activate it.
+            </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2">
+            <h3 class="font-semibold text-white">Where do SKILL.md and mcp.json files go?</h3>
+            <p class="text-slate-400 leading-relaxed">
+                Place project skills inside <code class="text-cyan-300 text-xs">.claude/skills/&lt;skill-name&gt;/SKILL.md</code> for Claude Code or <code class="text-cyan-300 text-xs">.cursor/skills/&lt;skill-name&gt;/SKILL.md</code> for Cursor. Store Model Context Protocol servers in <code class="text-cyan-300 text-xs">.mcp.json</code> (Claude Code) or <code class="text-cyan-300 text-xs">.cursor/mcp.json</code>.
+            </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2">
+            <h3 class="font-semibold text-white">Why keep SKILL.md under 5,000 tokens?</h3>
+            <p class="text-slate-400 leading-relaxed">
+                AI coding agents load skill metadata at startup and inject the full Markdown body once triggered. Keeping instructions concise (&lt;5,000 tokens) and offloading heavy schemas into <code class="text-cyan-300 text-xs">references/REFERENCE.md</code> preserves context window space for code diffs.
+            </p>
+        </div>
+    </div>
+</section>
 
     <footer class="mt-12 pt-6 border-t border-slate-800/80 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-500">
         <span>Built by <a href="https://gulfaraz.me" class="text-slate-300 hover:underline">Gulfaraz Arshad</a> &mdash; Runs 100% locally in your browser.</span>
