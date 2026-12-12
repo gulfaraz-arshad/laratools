@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Free 100% client-side Cron Expression Generator, Human Explainer, Next-10-Runs Previewer, and Laravel Scheduler Converter.">
+    <meta property="og:title" content="Cron Expression Generator & Next-Run Previewer | tools.gulfaraz.me">
+    <meta property="og:description" content="Build and decode 5-field crontab schedules, preview the next 10 execution times, and convert expressions to Laravel Scheduler methods.">
+    <title>Cron Expression Generator &amp; Explainer | tools.gulfaraz.me</title>
+    <link rel="canonical" href="https://tools.gulfaraz.me/tools/cron-generator.html">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='30' fill='%23ffffff'%3ELT%3C/text%3E%3C/svg%3E">
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9972929677112087"
+            crossorigin="anonymous"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-grid {
+            background-color: #09090b;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+    </style>
+</head>
+<body class="bg-grid text-slate-200 antialiased selection:bg-blue-500/30 min-h-screen flex flex-col">
+
+<div class="max-w-5xl mx-auto px-6 w-full flex-1">
+
+    <!-- Navbar -->
+    <nav class="flex justify-between items-center py-8 border-b border-slate-800/80">
+        <a href="/" class="brand text-xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-lg bg-blue-600 text-xs font-mono text-white">LT</span>
+            <span>laratools<span class="text-blue-400">.dev</span></span>
+        </a>
+        <div class="flex items-center gap-6 text-xs font-medium text-slate-400">
+            <a href="/" class="hover:text-white transition-colors">Tools</a>
+            <a href="/about.html" class="hover:text-white transition-colors">About</a>
+            <a href="/contact.html" class="hover:text-white transition-colors">Contact</a>
+            <a href="https://gulfaraz.me/blog/" target="_blank" rel="noopener" class="hover:text-white transition-colors">Engineering Blog &nearr;</a>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="py-10 space-y-4">
+        <a href="/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 uppercase tracking-widest">
+            &larr; All Developer Tools
+        </a>
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">DevOps &amp; Scheduling</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">100% Client-Side</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight">
+            Cron Expression <span class="gradient-text">Generator &amp; Explainer</span>
+        </h1>
+        <p class="text-slate-400 text-sm md:text-base max-w-2xl leading-relaxed">
+            Edit any standard 5-field cron expression (<code class="text-cyan-300">minute hour day month weekday</code>), inspect its plain-English schedule, preview the next 10 UTC and local execution timestamps, and copy the matching Laravel Scheduler snippet.
+        </p>
+    </header>
+
+    <!-- Interactive Cron Builder -->
+    <section class="space-y-6 pb-14">
+        <div class="p-6 md:p-8 rounded-3xl bg-slate-900/60 border border-slate-800 space-y-6">
+            <!-- Presets -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-400 mr-1">Quick Presets:</span>
+                <button type="button" data-cron="* * * * *" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-300">Every minute</button>
+                <button type="button" data-cron="*/5 * * * *" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-300">Every 5 mins</button>
+                <button type="button" data-cron="0 * * * *" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-300">Hourly</button>
+                <button type="button" data-cron="0 0 * * *" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-300">Daily midnight</button>
+                <button type="button" data-cron="0 9 * * 1-5" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-300">Weekdays 9:00 AM</button>
+                <button type="button" data-cron="0 2 * * 0" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-300">Weekly Sunday 2 AM</button>
+                <button type="button" data-cron="0 0 1 * *" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-300">Monthly 1st</button>
+            </div>
+
+            <!-- Main Cron Input -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label for="cron-input" class="text-xs font-bold uppercase tracking-widest text-slate-300">Cron Expression (5 Fields)</label>
+                    <button id="copy-cron" type="button" class="text-xs text-blue-400 hover:text-blue-300 font-medium">Copy Expression</button>
+                </div>
+                <input id="cron-input" type="text" value="*/15 * * * *" spellcheck="false"
+                       class="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-2xl px-5 py-4 font-mono text-2xl md:text-3xl tracking-widest text-center text-cyan-300">
+                <div class="grid grid-cols-5 text-center text-[11px] font-mono text-slate-500 mt-2">
+                    <span>minute (0-59)</span>
+                    <span>hour (0-23)</span>
+                    <span>day (1-31)</span>
+                    <span>month (1-12)</span>
+                    <span>weekday (0-6)</span>
+                </div>
+            </div>
+
+            <!-- Human Readable Output -->
+            <div id="human-box" class="p-4 rounded-2xl bg-blue-950/30 border border-blue-500/30 text-center">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-blue-400 mb-1">Schedule Summary</div>
+                <div id="human-text" class="text-base md:text-lg font-semibold text-white">Every 15 minutes</div>
+            </div>
+        </div>
+
+        <!-- Next 10 Runs + Laravel Equivalent -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold uppercase tracking-widest text-emerald-400">Next 10 Scheduled Runs (UTC)</h2>
+                </div>
+                <ol id="next-runs" class="space-y-2 font-mono text-xs text-slate-300"></ol>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-sm font-bold uppercase tracking-widest text-purple-400">Laravel Scheduler &amp; Crontab</h2>
+                        <button id="copy-laravel" type="button" class="text-[11px] text-slate-400 hover:text-white">Copy Snippet</button>
+                    </div>
+                    <pre id="laravel-output" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 font-mono text-xs text-purple-300 overflow-x-auto leading-relaxed"></pre>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-400 leading-relaxed">
+                    <strong class="text-white">Production Tip:</strong> Always chain <code class="text-cyan-300">-&gt;withoutOverlapping()</code> and <code class="text-cyan-300">-&gt;onOneServer()</code> (backed by Redis) when running scheduled tasks across multiple app nodes.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Engineering Reference Guide -->
+    <article class="py-12 border-t border-slate-800/80 max-w-3xl space-y-6 text-slate-300 leading-relaxed text-[15px]">
+        <h2 class="text-2xl font-bold text-white">Cron Syntax Reference &amp; Special Operators</h2>
+        <p>
+            Standard Unix <code class="bg-slate-900 border border-slate-800 text-cyan-300 px-1.5 py-0.5 rounded text-xs">crontab</code> entries and Laravel&rsquo;s <code class="bg-slate-900 border border-slate-800 text-cyan-300 px-1.5 py-0.5 rounded text-xs">Schedule::cron()</code> method evaluate five space-separated time fields in order: <strong class="text-white">Minute (0&ndash;59)</strong>, <strong class="text-white">Hour (0&ndash;23)</strong>, <strong class="text-white">Day of Month (1&ndash;31)</strong>, <strong class="text-white">Month (1&ndash;12)</strong>, and <strong class="text-white">Day of Week (0&ndash;6, where 0 is Sunday)</strong>.
+        </p>
+        <ul class="list-disc pl-6 space-y-2 text-slate-300">
+            <li><code class="text-cyan-300 font-mono">*</code> (Wildcard): Matches every valid value for that field.</li>
+            <li><code class="text-cyan-300 font-mono">*/n</code> (Step): Runs every <code class="text-cyan-300">n</code> units (e.g., <code class="text-cyan-300">*/10</code> in minutes runs at <code class="text-cyan-300">:00, :10, :20, :30, :40, :50</code>).</li>
+            <li><code class="text-cyan-300 font-mono">a-b</code> (Range): Matches inclusive ranges such as <code class="text-cyan-300">1-5</code> for Monday through Friday.</li>
+            <li><code class="text-cyan-300 font-mono">a,b,c</code> (List): Matches explicit discrete values such as <code class="text-cyan-300">0,30</code> for top and bottom of the hour.</li>
+        </ul>
+
+        <h2 class="text-2xl font-bold text-white pt-4">Three Production Cron Pitfalls to Avoid</h2>
+        <ol class="list-decimal pl-6 space-y-2.5 text-slate-300">
+            <li><strong class="text-white">Day-of-Month + Day-of-Week OR behavior:</strong> In POSIX cron, if both day-of-month and day-of-week are restricted (neither is <code class="text-cyan-300">*</code>), the job executes when <em>either</em> condition matches—not both.</li>
+            <li><strong class="text-white">Overlapping long-running batch jobs:</strong> A job scheduled every minute that takes 90 seconds to process a queue will spawn concurrent duplicate workers unless guarded by a distributed Redis mutex lock.</li>
+            <li><strong class="text-white">Server timezone drift &amp; Daylight Saving Time:</strong> Pin production servers and <code class="text-cyan-300">config/app.php</code> to <code class="text-cyan-300">UTC</code> so scheduled jobs never skip an hour or fire twice during DST transitions.</li>
+        </ol>
+    </article>
+
+</div>
+
+<!-- Footer -->
+<footer class="max-w-5xl mx-auto px-6 w-full py-10 border-t border-slate-800 text-xs text-slate-500 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+    <div class="space-y-1.5">
+        <p class="text-slate-400">&copy; 2026 tools.gulfaraz.me &mdash; Built by <a href="https://gulfaraz.me" class="text-blue-400 hover:underline">Gulfaraz Arshad</a></p>
+        <p class="text-[11px] text-slate-600">Not affiliated with or endorsed by Laravel Holdings Inc. Laravel is a registered trademark of Laravel Holdings Inc.</p>
+    </div>
+    <div class="flex flex-wrap gap-5">
+        <a href="/about.html" class="hover:text-slate-300 transition-colors">About</a>
+        <a href="/contact.html" class="hover:text-slate-300 transition-colors">Contact</a>
+        <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+        <a href="/terms.html" class="hover:text-slate-300 transition-colors">Terms of Use</a>
+    </div>
+</footer>
+
+<script>
+    const cronInput = document.getElementById('cron-input');
+    const humanText = document.getElementById('human-text');
+    const humanBox = document.getElementById('human-box');
+    const nextRunsEl = document.getElementById('next-runs');
+    const laravelOut = document.getElementById('laravel-output');
+
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    function parseField(token, min, max) {
+        const set = new Set();
+        for (const part of token.split(',')) {
+            if (!part) return null;
+            const [rangePart, stepPart] = part.split('/');
+            const step = stepPart !== undefined ? Number(stepPart) : 1;
+            if (!Number.isInteger(step) || step < 1) return null;
+
+            let start = min, end = max;
+            if (rangePart !== '*') {
+                if (rangePart.includes('-')) {
+                    const [a, b] = rangePart.split('-').map(Number);
+                    if (!Number.isInteger(a) || !Number.isInteger(b) || a < min || b > max || a > b) return null;
+                    start = a; end = b;
+                } else {
+                    const val = Number(rangePart);
+                    if (!Number.isInteger(val) || val < min || val > max) return null;
+                    start = val; end = val;
+                }
+            }
+            for (let v = start; v <= end; v += step) set.add(v);
+        }
+        return set.size ? set : null;
+    }
+
+    function describeCron(expr, parts) {
+        const presets = {
+            '* * * * *': 'Every minute',
+            '*/5 * * * *': 'Every 5 minutes',
+            '*/10 * * * *': 'Every 10 minutes',
+            '*/15 * * * *': 'Every 15 minutes',
+            '*/30 * * * *': 'Every 30 minutes',
+            '0 * * * *': 'At minute 0 of every hour (Hourly)',
+            '0 0 * * *': 'At 00:00 UTC every day (Daily at midnight)',
+            '0 9 * * 1-5': 'At 09:00 UTC on Monday through Friday',
+            '0 2 * * 0': 'At 02:00 UTC every Sunday',
+            '0 0 1 * *': 'At 00:00 UTC on day 1 of every month'
+        };
+        if (presets[expr]) return presets[expr];
+        const [m, h, dom, mon, dow] = parts;
+        const dowLabel = dow === '*' ? '' : ` on weekday (${dow})`;
+        const domLabel = dom === '*' ? '' : ` on day-of-month ${dom}`;
+        const monLabel = mon === '*' ? '' : ` in month ${mon}`;
+        return `At minute ${m}, hour ${h}${domLabel}${monLabel}${dowLabel} (UTC)`;
+    }
+
+    function laravelHelper(expr) {
+        const map = {
+            '* * * * *': "->everyMinute()",
+            '*/5 * * * *': "->everyFiveMinutes()",
+            '*/10 * * * *': "->everyTenMinutes()",
+            '*/15 * * * *': "->everyFifteenMinutes()",
+            '*/30 * * * *': "->everyThirtyMinutes()",
+            '0 * * * *': "->hourly()",
+            '0 0 * * *': "->daily()",
+            '0 9 * * 1-5': "->weekdays()->at('09:00')",
+            '0 2 * * 0': "->weeklyOn(0, '02:00')",
+            '0 0 1 * *': "->monthly()"
+        };
+        const method = map[expr] || `->cron('${expr}')`;
+        return `// routes/console.php (Laravel 11/12/13)\nSchedule::command('app:sync-records')\n    ${method}\n    ->withoutOverlapping()\n    ->onOneServer();\n\n# Linux Crontab\n${expr} cd /var/www/app && php artisan schedule:run >> /dev/null 2>&1`;
+    }
+
+    function evaluateCron() {
+        const expr = cronInput.value.trim().replace(/\s+/g, ' ');
+        const parts = expr.split(' ');
+        if (parts.length !== 5) {
+            humanBox.className = 'p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-center';
+            humanText.textContent = 'Invalid syntax: expected 5 space-separated fields (minute hour day month weekday).';
+            nextRunsEl.innerHTML = '';
+            return;
+        }
+
+        const mins = parseField(parts[0], 0, 59);
+        const hours = parseField(parts[1], 0, 23);
+        const doms = parseField(parts[2], 1, 31);
+        const mons = parseField(parts[3], 1, 12);
+        const dows = parseField(parts[4], 0, 6);
+
+        if (!mins || !hours || !doms || !mons || !dows) {
+            humanBox.className = 'p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-center';
+            humanText.textContent = 'Field out of range or malformed step/range syntax.';
+            nextRunsEl.innerHTML = '';
+            return;
+        }
+
+        humanBox.className = 'p-4 rounded-2xl bg-blue-950/30 border border-blue-500/30 text-center';
+        humanText.textContent = describeCron(expr, parts);
+        laravelOut.textContent = laravelHelper(expr);
+
+        const runs = [];
+        const cursor = new Date();
+        cursor.setUTCSeconds(0, 0);
+        cursor.setUTCMinutes(cursor.getUTCMinutes() + 1);
+
+        const domRestricted = parts[2] !== '*';
+        const dowRestricted = parts[4] !== '*';
+
+        let safety = 0;
+        while (runs.length < 10 && safety < 525600) {
+            safety++;
+            const m = cursor.getUTCMinutes();
+            const h = cursor.getUTCHours();
+            const d = cursor.getUTCDate();
+            const mo = cursor.getUTCMonth() + 1;
+            const dw = cursor.getUTCDay();
+
+            const dayMatch = (domRestricted && dowRestricted)
+                ? (doms.has(d) || dows.has(dw))
+                : (doms.has(d) && dows.has(dw));
+
+            if (mons.has(mo) && dayMatch && hours.has(h) && mins.has(m)) {
+                runs.push(new Date(cursor.getTime()));
+            }
+            cursor.setUTCMinutes(cursor.getUTCMinutes() + 1);
+        }
+
+        nextRunsEl.innerHTML = runs.map((dt, idx) =>
+            `<li class="flex justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-slate-500">#${idx + 1}</span>
+                <span class="text-emerald-300">${dt.toUTCString()}</span>
+            </li>`
+        ).join('');
+    }
+
+    cronInput.addEventListener('input', evaluateCron);
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            cronInput.value = btn.dataset.cron;
+            evaluateCron();
+        });
+    });
+
+    document.getElementById('copy-cron').addEventListener('click', function () {
+        navigator.clipboard.writeText(cronInput.value.trim());
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.textContent = 'Copy Expression'; }, 1200);
+    });
+
+    document.getElementById('copy-laravel').addEventListener('click', function () {
+        navigator.clipboard.writeText(laravelOut.textContent);
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.textContent = 'Copy Snippet'; }, 1200);
+    });
+
+    evaluateCron();
+</script>
+
+</body>
+</html>
