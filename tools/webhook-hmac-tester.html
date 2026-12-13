@@ -145,6 +145,41 @@
             </div>
         </article>
 
+        <article class="max-w-3xl space-y-6 text-slate-300 text-sm md:text-[15px] leading-relaxed pt-4 border-t border-slate-800/80">
+            <h2 class="text-2xl font-bold text-white">What This Tool Does</h2>
+            <p>
+                The debugger accepts the raw request body, a signing secret, one of three hash algorithms (HMAC-SHA-256, HMAC-SHA-1, or HMAC-SHA-512), and an optional expected signature. It encodes the body and secret as UTF-8 bytes, computes a digest with the browser Web Crypto API, and displays the hexadecimal and Base64 digests. If you enter an expected value, the page also reports whether it matches the computed hex or Base64 form and shows a Laravel verification snippet.
+            </p>
+            <p>
+                The input is the exact body string to be signed. Spaces, line endings, key order, or any other byte difference change the digest, so use the same raw request bytes that the provider signs rather than a JSON object reconstructed by your application.
+            </p>
+
+            <h2 class="text-2xl font-bold text-white">How to Use It</h2>
+            <ol class="list-decimal pl-6 space-y-2">
+                <li>Paste the provider's body into <strong class="text-white">Raw Request Body (Exact Bytes)</strong>. <strong class="text-white">Load Sample JSON Payload</strong> fills a demonstration request and secret, then computes immediately.</li>
+                <li>Enter the matching key in <strong class="text-white">Signing Secret / Auth Token</strong>.</li>
+                <li>Select the provider-compatible choice under <strong class="text-white">Hash Algorithm</strong>: SHA-256, SHA-1, or SHA-512.</li>
+                <li>Optionally paste the provider's digest into <strong class="text-white">Expected Header Signature</strong>. The check accepts a hexadecimal value with or without the supported algorithm prefix, or an exact Base64 digest.</li>
+                <li>Select <strong class="text-white">Compute &amp; Verify Signature</strong>, then compare the reported hex and Base64 output and the match banner.</li>
+            </ol>
+
+            <h2 class="text-2xl font-bold text-white">Example</h2>
+            <p>
+                Use a JSON body such as <code class="text-cyan-300">{"event":"invoice.paid","id":"evt_123"}</code>, a test-only shared secret, and HMAC-SHA-256. With no expected signature, the inline JavaScript template displays a hexadecimal digest, a Base64 digest, and a PHP snippet based on <code class="text-cyan-300">hash_hmac('sha256', $request-&gt;getContent(), ...)</code>. If an expected signature is supplied, the template adds a match or mismatch banner. This describes the source-code output format; no digest value is asserted here.
+            </p>
+
+            <h2 class="text-2xl font-bold text-white">What It Does Not Check</h2>
+            <ul class="list-disc pl-6 space-y-2">
+                <li>It does not identify a provider's protocol or confirm that the selected algorithm, encoding, header, or signing input is correct for that provider.</li>
+                <li>It does not add provider-specific values such as a timestamp, request URL, or event identifier to the signed message.</li>
+                <li>The comparison checks digest strings; it does not validate replay windows, webhook authorization, event idempotency, or server-side constant-time verification.</li>
+                <li>The generated PHP assumes a generic <code class="text-cyan-300">X-Signature</code> header and a Laravel config key; adapt it to the provider's documented header and signature format.</li>
+            </ul>
+
+            <h2 class="text-2xl font-bold text-white">Related Reading</h2>
+            <p><a href="https://gulfaraz.me/blog/securing-laravel-rest-apis.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Securing Laravel REST APIs and Webhooks</a> covers HMAC signatures, replay protection, and API rate limiting.</p>
+        </article>
+
     </main>
 </div>
 

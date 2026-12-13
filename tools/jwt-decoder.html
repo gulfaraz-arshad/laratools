@@ -160,8 +160,42 @@
 
             <div class="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
                 <a href="/tools/" class="text-blue-400 hover:underline">&larr; Back to All Developer Tools</a>
-                <a href="https://gulfaraz.me/blog/securing-laravel-rest-apis.html" class="text-blue-400 hover:underline">Related Guide: Securing Laravel REST APIs &amp; Webhooks &rarr;</a>
+                <a href="#related-reading" class="text-blue-400 hover:underline">Related Reading &darr;</a>
             </div>
+        </article>
+        <article class="max-w-3xl mx-auto space-y-6 text-slate-300 leading-relaxed text-[15px] border-t border-slate-800 pt-10">
+            <h2 class="text-2xl font-bold text-white">What This Tool Does</h2>
+            <p>
+                Paste an encoded JWT string, optionally preceded by <code class="text-cyan-300">Bearer</code>. The decoder reads the Base64URL header and payload segments as JSON and displays formatted JSON, a status message, and a summary for recognized claims: <code class="text-cyan-300">iss</code>, <code class="text-cyan-300">sub</code>, <code class="text-cyan-300">aud</code>, <code class="text-cyan-300">iat</code>, <code class="text-cyan-300">nbf</code>, and <code class="text-cyan-300">exp</code>. It warns when the header has no algorithm or uses <code class="text-cyan-300">none</code>, or when a signature segment is absent.
+            </p>
+            <p>
+                This is a decoder and claims inspector, not a token validator. JWT payloads are encoded rather than encrypted, so treat decoded claims as readable data and do not paste a live credential into a page unless that is appropriate for your security environment.
+            </p>
+
+            <h2 class="text-2xl font-bold text-white">How to Use It</h2>
+            <ol class="list-decimal pl-6 space-y-2">
+                <li>Paste the compact token into <strong class="text-white">Encoded JWT String</strong>. A leading <code class="text-cyan-300">Bearer</code> prefix is removed automatically.</li>
+                <li>Select <strong class="text-white">Load Sample</strong> to fill a demonstration token, or use <strong class="text-white">Clear</strong> to reset the input and results.</li>
+                <li>Read the status banner for JSON-format errors, an unsigned-token warning, or the token's decoded expiration status.</li>
+                <li>Inspect the formatted <strong class="text-white">Header</strong> and <strong class="text-white">Payload</strong> JSON, then read the <strong class="text-white">Decoded Standard Claims</strong> summary.</li>
+                <li>Use the adjacent <strong class="text-white">Copy JSON</strong> buttons if you need to copy either decoded segment for further local investigation.</li>
+            </ol>
+
+            <h2 class="text-2xl font-bold text-white">Example</h2>
+            <p>
+                Select <strong class="text-white">Load Sample</strong>. The code constructs a header with <code class="text-cyan-300">alg: "HS256"</code> and <code class="text-cyan-300">typ: "JWT"</code>, and a payload containing a subject, issuer, scope, issue time, and an expiration one hour after the sample is loaded. The output template displays both JSON objects, formats the recognized timestamps as UTC dates, and reports the decoded structure as active for roughly 3600 seconds. The signature value is not checked; the sample's displayed status is based on parsing and claims only.
+            </p>
+
+            <h2 class="text-2xl font-bold text-white">What It Does Not Check</h2>
+            <ul class="list-disc pl-6 space-y-2">
+                <li>It does not verify a signature, key, issuer, audience, allowed algorithm, or token authenticity.</li>
+                <li>It does not decrypt encrypted JWTs or validate application-specific claims, permissions, revocation, or server policy.</li>
+                <li>Expiration is calculated from the browser's current clock; clock skew and a server's validation leeway are not considered.</li>
+                <li>It decodes the first two segments as JSON and does not fully validate JWT or JOSE standards compliance.</li>
+            </ul>
+
+            <h2 id="related-reading" class="text-2xl font-bold text-white">Related Reading</h2>
+            <p><a href="https://gulfaraz.me/blog/securing-laravel-rest-apis.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Securing Laravel REST APIs and Webhooks</a> covers API request security and signature verification.</p>
         </article>
     </main>
 

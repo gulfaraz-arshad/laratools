@@ -134,6 +134,42 @@
             </div>
         </article>
 
+        <article class="max-w-3xl space-y-6 text-slate-300 text-sm md:text-[15px] leading-relaxed pt-4 border-t border-slate-800/80">
+            <h2 class="text-2xl font-bold text-white">What This Tool Does</h2>
+            <p>
+                Enter a table name and comma-separated column names for equality predicates, sort columns, and range predicates. The builder concatenates those groups in Equality, Sort, Range order, removes duplicate column names, and returns a recommended B-Tree order, a generated index name, a Laravel <code class="text-cyan-300">Schema::table()</code> migration, and MySQL <code class="text-cyan-300">ALTER TABLE</code> DDL. It also notes when more than one range column was supplied.
+            </p>
+            <p>
+                The output is a starting point for evaluating a query's index design. The tool does not receive a query plan or a table definition, and its order is based on the categories you select rather than statistics read from MySQL.
+            </p>
+
+            <h2 class="text-2xl font-bold text-white">How to Use It</h2>
+            <ol class="list-decimal pl-6 space-y-2">
+                <li>Enter the target table in <strong class="text-white">Table Name</strong>.</li>
+                <li>List columns tested with equality, including <code class="text-cyan-300">=</code> or <code class="text-cyan-300">IS NULL</code>, in <strong class="text-white">1. Equality Columns</strong>.</li>
+                <li>List columns used by <code class="text-cyan-300">ORDER BY</code> in <strong class="text-white">2. Sort Columns</strong>.</li>
+                <li>List columns used by inequalities or <code class="text-cyan-300">BETWEEN</code> in <strong class="text-white">3. Range Columns</strong>. Leave unused fields empty.</li>
+                <li>Select <strong class="text-white">Generate Composite Index</strong>, then review the recommended order, name, Laravel migration, and SQL statement. The page also builds an initial result from its field defaults.</li>
+                <li>Use <strong class="text-white">Copy PHP</strong> or <strong class="text-white">Copy SQL</strong> to copy the corresponding displayed snippet.</li>
+            </ol>
+
+            <h2 class="text-2xl font-bold text-white">Example</h2>
+            <p>
+                For the <code class="text-cyan-300">contacts</code> table, enter <code class="text-cyan-300">workspace_id, status</code> as equality columns, <code class="text-cyan-300">created_at</code> as a sort column, and <code class="text-cyan-300">id</code> as a range column. The output template orders these as <code class="text-cyan-300">(workspace_id, status, created_at, id)</code> and names the index <code class="text-cyan-300">idx_contacts_workspace_id_status_created_at_id</code>. It displays both a Laravel migration using <code class="text-cyan-300">$table-&gt;index([...])</code> and DDL ending in <code class="text-cyan-300">ALGORITHM=INPLACE, LOCK=NONE</code>. These values follow the page's inline JavaScript template; the builder does not check whether that index is optimal for your real workload.
+            </p>
+
+            <h2 class="text-2xl font-bold text-white">What It Does Not Check</h2>
+            <ul class="list-disc pl-6 space-y-2">
+                <li>It does not inspect existing indexes, column definitions, cardinality, data distribution, or the database version running your table.</li>
+                <li>It does not parse a SQL or Eloquent query; you must classify each predicate and enter its column in the correct field.</li>
+                <li>It does not estimate index size, write amplification, lock duration, or query-plan changes after deployment.</li>
+                <li>It treats each entered value as a column identifier after removing characters outside letters, digits, and underscores; review the resulting identifiers and generated names.</li>
+            </ul>
+
+            <h2 class="text-2xl font-bold text-white">Related Reading</h2>
+            <p><a href="https://gulfaraz.me/blog/laravel-eloquent-composite-indexes.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Preventing N+1 Queries and Optimizing Composite Indexes in Laravel</a> discusses composite index ordering and Eloquent query plans.</p>
+        </article>
+
     </main>
 </div>
 

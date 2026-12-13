@@ -282,6 +282,41 @@ tenant_id</textarea>
         </div>
     </section>
 
+    <article class="max-w-3xl mx-auto space-y-6 text-slate-300 text-sm md:text-[15px] leading-relaxed py-10 border-t border-slate-800/80">
+        <h2 class="text-2xl font-bold text-white">What This Tool Does</h2>
+        <p>
+            Enter a table name, a row-count band, and a database option, then describe its WHERE columns and operators, ORDER BY columns, JOIN foreign keys, existing indexes, fetch mode, and whether the query uses <code class="text-cyan-300">whereHas()</code>. The optional Eloquent-chain or SQL text field can fill some of those controls through a pattern-based parser. The result shows a risk label, an estimated EXPLAIN shape, a clause audit, and suggested Laravel index and Eloquent code.
+        </p>
+        <p>
+            The estimator models query shape from the supplied inputs; it does not connect to MySQL. The row-count selector uses broad ranges, and the selected database version changes a comment in the generated migration rather than running a database-specific plan. Treat the result as a checklist for investigation, not as measured query latency or an EXPLAIN result from your server.
+        </p>
+
+        <h2 class="text-2xl font-bold text-white">How to Use It</h2>
+        <ol class="list-decimal pl-6 space-y-2">
+            <li>Optionally paste a query into <strong class="text-white">Paste Eloquent Chain or Raw SQL</strong> and select <strong class="text-white">Auto-Fill from Snippet</strong>. The parser recognizes common <code class="text-cyan-300">where</code>, <code class="text-cyan-300">whereIn</code>, date, join, order, and pagination methods.</li>
+            <li>Set <strong class="text-white">Table Name</strong>, <strong class="text-white">Estimated Rows</strong>, and <strong class="text-white">Database Engine</strong> to match the workload you are assessing.</li>
+            <li>Review or edit the rows under <strong class="text-white">WHERE Filter Columns</strong>; use <strong class="text-white">+ Add Column</strong> for another predicate and choose its operator from the adjacent selector.</li>
+            <li>Enter sort columns, join foreign keys, and current indexes in their labeled fields. List each existing index on its own line, using commas for a composite index.</li>
+            <li>Select the matching <strong class="text-white">Pagination / Fetch Mode</strong>, set the <code class="text-cyan-300">whereHas()</code> checkbox when needed, then review the verdict, audit, and generated code. <strong class="text-white">Copy Code</strong> copies the displayed recommendation.</li>
+        </ol>
+
+        <h2 class="text-2xl font-bold text-white">Example</h2>
+        <p>
+            For an <code class="text-cyan-300">orders</code> table in the 5M–50M band, set equality predicates to <code class="text-cyan-300">tenant_id</code> and <code class="text-cyan-300">status</code>, sort by <code class="text-cyan-300">created_at DESC</code>, list <code class="text-cyan-300">id</code> and <code class="text-cyan-300">tenant_id</code> as existing indexes, and choose <code class="text-cyan-300">paginate()</code> / OFFSET. The code template scores missing composite coverage and large-table offset pagination, then displays a risk verdict and an index draft ordered as <code class="text-cyan-300">(tenant_id, status, created_at)</code>. Its Eloquent output template uses <code class="text-cyan-300">cursorPaginate(25)</code> and orders by <code class="text-cyan-300">id</code>. This example describes the inline JavaScript template; the generated assessment is a heuristic, not a database measurement.
+        </p>
+
+        <h2 class="text-2xl font-bold text-white">What It Does Not Check</h2>
+        <ul class="list-disc pl-6 space-y-2">
+            <li>It does not connect to your database, inspect table definitions, execute SQL, or run <code class="text-cyan-300">EXPLAIN</code>.</li>
+            <li>It cannot infer real column cardinality, data distribution, buffer-pool state, server load, or query duration from a row-count band.</li>
+            <li>The text parser recognizes a limited set of common Eloquent and SQL patterns; review every auto-filled field against your actual query.</li>
+            <li>The generated migration and query are templates. In particular, review the emitted ordering, index name, bindings, and pagination semantics before adopting them.</li>
+        </ul>
+
+        <h2 class="text-2xl font-bold text-white">Related Reading</h2>
+        <p><a href="https://gulfaraz.me/blog/why-offset-pagination-breaks-million-row-laravel-tables.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Why OFFSET Pagination Breaks on Million-Row Laravel Tables</a> explains the row-discard cost and alternatives to deep offset pages.</p>
+    </article>
+
 </div>
 
 <!-- Footer -->
