@@ -87,7 +87,7 @@
                         class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-colors">
                     Analyze DDL Statement
                 </button>
-                <span class="text-xs text-slate-500">100% browser-based &bull; Zero SQL sent over the network</span>
+                <span class="text-xs text-slate-500">DDL is analyzed in browser JavaScript; it is not sent to a database</span>
             </div>
 
             <div id="result-box" class="hidden rounded-2xl border p-6 space-y-4"></div>
@@ -97,7 +97,7 @@
         <article class="max-w-3xl space-y-6 text-slate-300 text-sm md:text-[15px] leading-relaxed pt-4 border-t border-slate-800/80">
             <h2 class="text-2xl font-bold text-white">How MySQL 8.4 ALGORITHM=INSTANT Works</h2>
             <p>
-                On production InnoDB tables with tens of millions of rows, an unguarded <code class="text-blue-300">ALTER TABLE</code> can saturate disk I/O, stall replication replicas, and trigger metadata lock pileups across PHP-FPM workers. When an operation supports <code class="text-blue-300">ALGORITHM=INSTANT</code>, MySQL 8.4 updates only the data dictionary metadata without touching existing data pages—completing in milliseconds regardless of table size.
+                An unguarded <code class="text-blue-300">ALTER TABLE</code> can require rebuilding table data and may affect I/O, replication, or sessions waiting on metadata locks. For supported <code class="text-blue-300">ALGORITHM=INSTANT</code> operations, InnoDB changes metadata without rebuilding existing rows. The operation can still wait to acquire metadata locks, and its observed duration depends on the table and server state.
             </p>
 
             <h3 class="text-xl font-bold text-white pt-2">DDL Operations Supported by INSTANT in MySQL 8.4</h3>
@@ -118,7 +118,7 @@
             <div class="space-y-4">
                 <div>
                     <h4 class="font-semibold text-white">How do I enforce INSTANT inside a Laravel migration?</h4>
-                    <p class="text-slate-400">Instead of relying on Laravel's blueprint builder (which omits explicit algorithm clauses), execute a raw <code class="text-blue-300">DB::statement()</code> appending <code class="text-blue-300">ALGORITHM=INSTANT, LOCK=NONE</code>. If MySQL cannot satisfy it instantaneously, it fails immediately rather than silently locking production.</p>
+                    <p class="text-slate-400">A raw <code class="text-blue-300">DB::statement()</code> can include explicit <code class="text-blue-300">ALGORITHM=INSTANT, LOCK=NONE</code> clauses so MySQL rejects an operation that cannot use those requested modes instead of selecting another algorithm. The statement may still wait while MySQL acquires metadata locks; test it against the target schema and deployment conditions.</p>
                 </div>
                 <div>
                     <h4 class="font-semibold text-white">Can ALGORITHM=INSTANT still block queries?</h4>

@@ -125,7 +125,7 @@
             <div class="space-y-4">
                 <div>
                     <h4 class="font-semibold text-white">Why should cursor pagination use (status, id) instead of (id, status)?</h4>
-                    <p class="text-slate-400">In <code class="text-blue-300">WHERE status = 'active' AND id &gt; 500000 ORDER BY id ASC LIMIT 1000</code>, <code class="text-blue-300">status</code> is an equality filter and <code class="text-blue-300">id</code> is both the sort and range column. Indexing <code class="text-blue-300">(status, id)</code> lets InnoDB jump straight to the exact leaf node and stream 1,000 sequential rows with zero filesort.</p>
+                    <p class="text-slate-400">In <code class="text-blue-300">WHERE status = 'active' AND id &gt; 500000 ORDER BY id ASC LIMIT 1000</code>, <code class="text-blue-300">status</code> is an equality filter and <code class="text-blue-300">id</code> is both the sort and range column. An index on <code class="text-blue-300">(status, id)</code> may let InnoDB seek to the matching range and read rows in index order, avoiding a separate sort when the optimizer chooses that plan.</p>
                 </div>
                 <div>
                     <h4 class="font-semibold text-white">Do I still need a separate single-column index on the leftmost column?</h4>

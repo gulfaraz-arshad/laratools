@@ -60,13 +60,13 @@
         </a>
         <div class="flex flex-wrap items-center gap-3">
             <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">DevOps &amp; Scheduling</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">100% Client-Side</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Browser-Based Calculations</span>
         </div>
         <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight">
             Cron Expression <span class="gradient-text">Generator &amp; Explainer</span>
         </h1>
         <p class="text-slate-400 text-sm md:text-base max-w-2xl leading-relaxed">
-            Edit any standard 5-field cron expression (<code class="text-cyan-300">minute hour day month weekday</code>), inspect its plain-English schedule, preview the next 10 UTC and local execution timestamps, and copy the matching Laravel Scheduler snippet.
+            Edit a 5-field cron expression (<code class="text-cyan-300">minute hour day month weekday</code>), inspect its schedule summary, preview the next 10 UTC run times, and review a Laravel Scheduler snippet.
         </p>
     </header>
 
@@ -127,7 +127,7 @@
                     <pre id="laravel-output" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 font-mono text-xs text-purple-300 overflow-x-auto leading-relaxed"></pre>
                 </div>
                 <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-400 leading-relaxed">
-                    <strong class="text-white">Production Tip:</strong> Always chain <code class="text-cyan-300">-&gt;withoutOverlapping()</code> and <code class="text-cyan-300">-&gt;onOneServer()</code> (backed by Redis) when running scheduled tasks across multiple app nodes.
+                    <strong class="text-white">Deployment note:</strong> For tasks that must not overlap across application nodes, review Laravel's <code class="text-cyan-300">-&gt;withoutOverlapping()</code> and <code class="text-cyan-300">-&gt;onOneServer()</code> behavior and configure a shared cache store.
                 </div>
             </div>
         </div>
@@ -150,7 +150,7 @@
         <ol class="list-decimal pl-6 space-y-2.5 text-slate-300">
             <li><strong class="text-white">Day-of-Month + Day-of-Week OR behavior:</strong> In POSIX cron, if both day-of-month and day-of-week are restricted (neither is <code class="text-cyan-300">*</code>), the job executes when <em>either</em> condition matches—not both.</li>
             <li><strong class="text-white">Overlapping long-running batch jobs:</strong> A job scheduled every minute that takes 90 seconds to process a queue will spawn concurrent duplicate workers unless guarded by a distributed Redis mutex lock.</li>
-            <li><strong class="text-white">Server timezone drift &amp; Daylight Saving Time:</strong> Pin production servers and <code class="text-cyan-300">config/app.php</code> to <code class="text-cyan-300">UTC</code> so scheduled jobs never skip an hour or fire twice during DST transitions.</li>
+            <li><strong class="text-white">Timezone and Daylight Saving Time:</strong> The preview uses UTC. Check the cron daemon and Laravel timezone settings together; choosing UTC avoids local daylight-saving clock changes for the schedule.</li>
         </ol>
     </article>
 

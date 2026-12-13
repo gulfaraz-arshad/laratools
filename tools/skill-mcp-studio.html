@@ -18,7 +18,7 @@
   "description": "Free browser-based SKILL.md generator, spec linter, context token budget calculator, and mcp.json server config builder for Claude Code, Cursor, Codex CLI, and Gemini CLI.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Any (Web Browser)",
-  "browserRequirements": "Requires JavaScript. Runs 100% client-side with zero server logging.",
+  "browserRequirements": "Requires JavaScript. Tool inputs are processed in the browser and are not submitted to a LaraTools processing endpoint.",
   "featureList": [
     "Generate valid SKILL.md files with YAML frontmatter",
     "Lint kebab-case identifiers, description length, and auto-activation triggers",
@@ -102,7 +102,7 @@
             <span class="gradient-text">SKILL.md</span> &amp; MCP Config Studio
         </h1>
         <p class="text-slate-400 text-sm md:text-base max-w-3xl">
-            Generate, lint, and token-budget reusable <code class="text-blue-300">SKILL.md</code> playbooks and <code class="text-cyan-300">mcp.json</code> server configs for Claude Code, Cursor, Codex CLI, and Gemini CLI — 100% client-side.
+            Generate and lint reusable <code class="text-blue-300">SKILL.md</code> playbooks, estimate their token count, and build <code class="text-cyan-300">mcp.json</code> server configs in browser JavaScript.
         </p>
 
         <!-- Mode Switcher -->
@@ -386,7 +386,7 @@
     </article>
 
     <footer class="mt-12 pt-6 border-t border-slate-800/80 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-500">
-        <span>Built by <a href="https://gulfaraz.me" class="text-slate-300 hover:underline">Gulfaraz Arshad</a> &mdash; Runs 100% locally in your browser.</span>
+        <span>Built by <a href="https://gulfaraz.me" class="text-slate-300 hover:underline">Gulfaraz Arshad</a> &mdash; Tool inputs are processed in the browser.</span>
         <a href="https://tools.gulfaraz.me/privacy-policy.html" class="hover:text-slate-300">Privacy Policy</a>
     </footer>
 </div>

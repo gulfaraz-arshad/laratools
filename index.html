@@ -102,7 +102,7 @@
                     Laravel Eloquent Query Cost Estimator
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed">
-                    Check if a query will stall on million-row tables. Audits <code class="text-cyan-300 text-xs">WHERE</code>, <code class="text-cyan-300 text-xs">ORDER BY</code>, and <code class="text-cyan-300 text-xs">paginate()</code> bottlenecks, suggests composite indexes, and outputs <code class="text-cyan-300 text-xs">cursorPaginate()</code> migrations.
+                    Review <code class="text-cyan-300 text-xs">WHERE</code>, <code class="text-cyan-300 text-xs">ORDER BY</code>, and <code class="text-cyan-300 text-xs">paginate()</code> patterns against a table-size band. The estimator flags possible scan, sort, and offset costs and suggests index and fetch patterns to verify.
                 </p>
             </a>
 
@@ -117,7 +117,7 @@
                     ALGORITHM=INSTANT Migration Checker
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed">
-                    Validate <code class="text-cyan-300 text-xs">ALTER TABLE</code> statements before touching multi-million row tables. Detects blocking rebuilds, row-version limits, and generates safe <code class="text-cyan-300 text-xs">DB::statement()</code> wrappers.
+                    Review an <code class="text-cyan-300 text-xs">ALTER TABLE</code> statement for recognized non-INSTANT operations and common compatibility notes. The checker uses text rules; confirm table-specific row versions and constraints on MySQL.
                 </p>
             </a>
 
@@ -132,7 +132,7 @@
                     Composite Index &amp; Migration Builder
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed">
-                    Input your <code class="text-cyan-300 text-xs">WHERE</code>, <code class="text-cyan-300 text-xs">ORDER BY</code>, and range predicates to compute the optimal Equality &rarr; Sort &rarr; Range B-Tree index order and Laravel migration code.
+                    Enter <code class="text-cyan-300 text-xs">WHERE</code>, <code class="text-cyan-300 text-xs">ORDER BY</code>, and range columns to draft an Equality &rarr; Sort &rarr; Range B-Tree order, plus Laravel migration and SQL text.
                 </p>
             </a>
 
@@ -147,7 +147,7 @@
                     Webhook HMAC Signature Debugger
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed">
-                    Compute and verify <code class="text-cyan-300 text-xs">HMAC-SHA256</code> and <code class="text-cyan-300 text-xs">HMAC-SHA1</code> signatures in Hex or Base64 using the native browser Web Crypto API—your secret keys never leave your device.
+                    Compute HMAC-SHA256, HMAC-SHA1, or HMAC-SHA512 digests in Hex and Base64, and compare them with an expected value using the browser Web Crypto API.
                 </p>
             </a>
 
@@ -177,7 +177,7 @@
                     Laravel Horizon &amp; Redis Worker Calculator
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed">
-                    Calculate peak jobs/minute throughput, queue drain time, and worst-case server RAM footprint across Horizon supervisors to prevent Linux OOM-killer crashes.
+                    Estimate throughput, backlog drain time, and the configured memory ceiling from worker count, average job duration, per-worker memory, and backlog inputs.
                 </p>
             </a>
 
@@ -207,7 +207,7 @@
                     JWT Decoder &amp; Claims Inspector
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed">
-                    Decode JSON Web Token Base64URL headers and payloads, inspect live <code class="text-cyan-300 text-xs">exp</code> / <code class="text-cyan-300 text-xs">iat</code> timestamps, and flag <code class="text-cyan-300 text-xs">alg: "none"</code> tokens 100% locally in your browser.
+                    Decode JSON Web Token Base64URL headers and payloads, inspect <code class="text-cyan-300 text-xs">exp</code> / <code class="text-cyan-300 text-xs">iat</code> timestamps, and flag <code class="text-cyan-300 text-xs">alg: "none"</code> in browser JavaScript.
                 </p>
             </a>
 

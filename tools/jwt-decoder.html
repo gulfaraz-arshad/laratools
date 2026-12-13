@@ -9,7 +9,7 @@
     <meta property="og:description" content="Decode JWT header and payload segments and inspect selected claims in your browser.">
     <meta property="og:image" content="https://gulfaraz.me/gulfaraz.jpg">
     <title>JWT Decoder &amp; Claims Inspector | LaraTools at tools.gulfaraz.me</title>
-    <link rel="canonical" href="https://gulfaraz.me/tools/jwt-decoder.html">
+    <link rel="canonical" href="https://tools.gulfaraz.me/tools/jwt-decoder.html">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3EGA%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -68,8 +68,8 @@
         <div class="brand text-lg font-bold tracking-tight text-white"><a href="https://tools.gulfaraz.me">LaraTools</a></div>
         <div class="flex items-center gap-6">
             <a href="/" class="nav-link">Home</a>
-            <a href="/blog/" class="nav-link">Blog</a>
-            <a href="/tools/" class="nav-link text-blue-400">Tools</a>
+            <a href="https://gulfaraz.me/blog/" class="nav-link">Blog</a>
+            <a href="https://tools.gulfaraz.me/" class="nav-link text-blue-400">Tools</a>
             <a href="/about.html" class="nav-link hidden sm:inline">About</a>
             <a href="/privacy-policy.html" class="nav-link hidden sm:inline">Privacy</a>
         </div>
@@ -79,7 +79,7 @@
         <header class="mb-8">
             <div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1.5 rounded-full mb-4">
                 <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-                100% Client-Side &bull; Zero Network Requests
+                Browser-Based Decoding &bull; Token Is Not Submitted to a Processing Endpoint
             </div>
             <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-3">
                 JWT Decoder &amp; <span class="gradient-text">Claims Inspector</span>
@@ -148,7 +148,7 @@
 
             <h2 class="text-2xl font-bold text-white pt-4">Why Client-Side JWT Inspection Matters for Security</h2>
             <p>
-                Production Bearer tokens frequently grant live read/write access to user accounts, OAuth sessions, or internal microservices. Pasting an active JWT into a server-rendered decoder transmits that credential over the network into third-party access logs. This utility runs 100% locally via <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">TextDecoder</code> and <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">atob()</code> inside your browser—zero token bytes ever leave your device.
+                Bearer tokens can grant access to accounts or APIs, so avoid sharing live credentials unnecessarily. This decoder uses <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">TextDecoder</code> and <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">atob()</code> in browser JavaScript and does not submit the token string to a LaraTools processing endpoint. The page also loads external resources; see the Privacy Policy for those requests and hosting logs.
             </p>
 
             <h2 class="text-2xl font-bold text-white pt-4">Three Common JWT Production Pitfalls</h2>
@@ -159,8 +159,8 @@
             </ol>
 
             <div class="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
-                <a href="/tools/" class="text-blue-400 hover:underline">&larr; Back to All Developer Tools</a>
-                <a href="#related-reading" class="text-blue-400 hover:underline">Related Reading &darr;</a>
+                <a href="https://tools.gulfaraz.me/" class="text-blue-400 hover:underline">&larr; Back to All Developer Tools</a>
+                <span class="text-blue-400">Related reading follows.</span>
             </div>
         </article>
         <article class="max-w-3xl mx-auto space-y-6 text-slate-300 leading-relaxed text-[15px] border-t border-slate-800 pt-10">
@@ -194,7 +194,7 @@
                 <li>It decodes the first two segments as JSON and does not fully validate JWT or JOSE standards compliance.</li>
             </ul>
 
-            <h2 id="related-reading" class="text-2xl font-bold text-white">Related Reading</h2>
+            <h2 class="text-2xl font-bold text-white">Related Reading</h2>
             <p><a href="https://gulfaraz.me/blog/securing-laravel-rest-apis.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Securing Laravel REST APIs and Webhooks</a> covers API request security and signature verification.</p>
         </article>
     </main>
