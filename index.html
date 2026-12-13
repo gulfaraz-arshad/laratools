@@ -63,13 +63,13 @@
     <header class="py-14 space-y-6">
         <div class="inline-flex items-center gap-2 text-xs font-semibold text-blue-400 uppercase tracking-widest bg-blue-500/10 border border-blue-500/20 px-4 py-1.5 rounded-full">
             <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-            100% Client-Side &bull; Zero Data Leaves Your Browser
+            Browser-Based Tools &bull; Inputs Stay in Your Browser
         </div>
         <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-white leading-tight">
             Developer Utilities for<br><span class="gradient-text">Laravel, MySQL &amp; APIs</span>
         </h1>
         <p class="text-base md:text-lg text-slate-400 max-w-2xl leading-relaxed">
-            Fast, privacy-first tools built for backend engineers. Analyze MySQL 8.4 DDL locks, generate PHP 8.2+ <code class="text-cyan-300 text-sm">readonly</code> DTOs, verify webhook HMAC signatures, and size Laravel Horizon queues locally in your browser.
+            LaraTools is a collection of browser-based utilities for backend developers working with Laravel, MySQL 8.4, PHP, APIs, queues, and scheduled jobs. Review SQL and schema changes, inspect payloads, or generate code from explicit inputs.
         </p>
 
         <!-- Search & Filter Bar -->
@@ -229,26 +229,67 @@
         </div>
     </section>
 
-    <!-- Why Client-Side Section (Publisher Content for SEO & AdSense) -->
+    <!-- Practical use notes -->
     <section class="py-12 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
         <div class="space-y-2">
-            <h3 class="text-white font-bold text-base">Zero Server Logging</h3>
+            <h3 class="text-white font-bold text-base">Heuristics, Not Live Queries</h3>
             <p class="text-slate-400 leading-relaxed">
-                Production database schemas, API payloads, and webhook secrets should never be pasted into third-party backends. Every utility on LaraTools runs 100% locally in browser JavaScript.
+                Query and DDL tools inspect the text and options you provide; they do not connect to your database or run <code class="text-cyan-300 text-xs">EXPLAIN</code>. Use the output to decide what to verify against your own schema and server.
             </p>
         </div>
         <div class="space-y-2">
-            <h3 class="text-white font-bold text-base">Production-Tested Patterns</h3>
+            <h3 class="text-white font-bold text-base">Review Generated Code</h3>
             <p class="text-slate-400 leading-relaxed">
-                Built around real high-throughput Laravel and MySQL 8.4 workloads—prioritizing <code class="text-cyan-300 text-xs">ALGORITHM=INSTANT</code> safety, strict typing, and predictable memory usage.
+                Snippets are generated from the entered values and the tool's rules. Check table names, indexes, types, framework versions, and operational constraints before using generated SQL, PHP, or configuration.
             </p>
         </div>
         <div class="space-y-2">
-            <h3 class="text-white font-bold text-base">Copy-Paste Ready Output</h3>
+            <h3 class="text-white font-bold text-base">Match Inputs to Your Environment</h3>
             <p class="text-slate-400 leading-relaxed">
-                Each tool outputs clean, PSR-12 compliant PHP and SQL snippets accompanied by practical engineering notes and edge-case checklists.
+                Each page documents the fields it accepts and limits of its result. Select the matching database version or provide representative sample data; estimates do not replace measurements from your own workload.
             </p>
         </div>
+    </section>
+
+    <section class="py-12 border-t border-slate-800/80 max-w-3xl space-y-4">
+        <h2 class="text-2xl font-bold text-white">Who These Tools Are For</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+            These utilities are for backend developers who need to reason about application data and operational settings before changing a service. Laravel engineers working with large MySQL tables can use the query and index tools to review predicates, ordering, pagination choices, and migration statements without connecting the page to a database.
+        </p>
+        <p class="text-sm text-slate-300 leading-relaxed">
+            Developers integrating APIs can compare an HMAC computed from an exact request body with a provider's expected digest, or inspect a JWT's decoded header and claims. Teams maintaining queues and scheduled jobs can use the Horizon calculator to estimate a supervisor's configured capacity and the cron page to understand a five-field schedule.
+        </p>
+    </section>
+
+    <section class="py-12 border-t border-slate-800/80 max-w-3xl space-y-5">
+        <h2 class="text-2xl font-bold text-white">How the Tools Fit Into a Deployment Workflow</h2>
+        <ol class="list-decimal pl-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+            <li><strong class="text-white">Review a schema migration.</strong> Paste an <code class="text-cyan-300">ALTER TABLE</code> statement into the MySQL 8.4 INSTANT Checker before deployment. Review its recognized operation notes, then confirm table-specific row versions, constraints, and metadata-lock conditions on the target database.</li>
+            <li><strong class="text-white">Check query shape and index order.</strong> Use the Eloquent estimator to record predicates, sorting, current indexes, and fetch mode; use the composite-index builder to draft an index order. Compare both results with the actual schema and an <code class="text-cyan-300">EXPLAIN</code> plan.</li>
+            <li><strong class="text-white">Estimate worker settings.</strong> Enter planned Horizon process count, observed average job duration, per-worker memory limit, and backlog before scaling. Compare the estimate with measured job duration and memory on the queue hosts.</li>
+            <li><strong class="text-white">Verify webhook integration.</strong> Provide the exact raw request body, the provider's signing secret, algorithm, and expected signature. Check any provider-specific timestamp or signing-input rules separately; the tool computes only the entered bytes and selected HMAC.</li>
+            <li><strong class="text-white">Review schedules and generated code.</strong> Inspect the cron expression and upcoming UTC runs, then verify the application's timezone and scheduler behavior. Treat generated DTO, migration, and configuration text as a draft to review in the project.</li>
+        </ol>
+    </section>
+
+    <section class="py-12 border-t border-slate-800/80 max-w-3xl space-y-4">
+        <h2 class="text-2xl font-bold text-white">Privacy and How Processing Works</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+            The interactive tools process their inputs with JavaScript in the browser. The tool code does not submit pasted schemas, query text, JSON payloads, signing secrets, or token strings to a LaraTools processing server. Inputs are held by the page while you use it; closing or reloading the page clears the current form state unless your browser restores the page.
+        </p>
+        <p class="text-sm text-slate-300 leading-relaxed">
+            In practice, the database and API values you enter are not sent as tool input to this site, so the tool does not store a server-side copy of them. The site still loads page resources and advertising scripts, and its hosting provider may collect ordinary access logs as described in the <a href="/privacy-policy.html" class="text-blue-400 hover:underline">Privacy Policy</a>. Avoid entering live credentials into any browser page unless you trust the page and its surrounding environment.
+        </p>
+    </section>
+
+    <section class="py-12 border-t border-slate-800/80 max-w-3xl space-y-4">
+        <h2 class="text-2xl font-bold text-white">Related Guides</h2>
+        <ul class="list-disc pl-6 space-y-2 text-sm text-slate-300">
+            <li><a href="https://gulfaraz.me/blog/why-offset-pagination-breaks-million-row-laravel-tables.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Eloquent Query Cost Estimator: why OFFSET pagination breaks on million-row Laravel tables</a></li>
+            <li><a href="https://gulfaraz.me/blog/mysql-instant-schema-migrations.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">MySQL 8.4 INSTANT Checker: MySQL schema migrations with ALGORITHM=INSTANT</a></li>
+            <li><a href="https://gulfaraz.me/blog/laravel-redis-high-throughput-queues.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Laravel Horizon Worker Calculator: Redis queues and Horizon workers</a></li>
+            <li><a href="https://gulfaraz.me/blog/securing-laravel-rest-apis.html" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Webhook HMAC Debugger: securing Laravel APIs and webhook signatures</a></li>
+        </ul>
     </section>
 
 </div>
